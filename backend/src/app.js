@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { ApiError } from "./utils/ApiError.js";
-import { handleMulterError } from "./middlewares/multer.middlewares.js";
+import { handleMulterError, cleanupTempFiles } from "./middlewares/multer.middlewares.js";
 import userRouter from "./routes/user.routes.js";
 import videoRouter from "./routes/video.routes.js";
 import commentRouter from "./routes/comment.routes.js";
@@ -38,7 +38,8 @@ app.use("/api/v1/dashboard", dashboardRouter);
 
 app.use((req, _res, next) => next(new ApiError(404, `Route ${req.method} ${req.originalUrl} was not found`)));
 app.use(handleMulterError);
-app.use((error, _req, res, _next) => {
+app.use(async (error, req, res, _next) => {
+    await cleanupTempFiles(req);
     const statusCode = error.statusCode || error.status || 500;
     return res.status(statusCode).json({
         success: false,

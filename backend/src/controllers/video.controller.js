@@ -8,6 +8,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { deleteFromCloudinary, uploadOnCloudinary } from "../utils/cloudinary.js";
+import { cleanupTempFiles } from "../middlewares/multer.middlewares.js";
 
 const pageValues = (page, limit) => ({
     page: Math.max(1, Number.parseInt(page, 10) || 1),
@@ -136,6 +137,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
         if (community) {
             await post.populate("community", "name avatar isPrivate");
         }
+        await cleanupTempFiles(req);
         return res.status(201).json(new ApiResponse(201, post, "Post published successfully"));
     }
 
@@ -180,6 +182,7 @@ const publishAVideo = asyncHandler(async (req, res) => {
     if (community) {
         await video.populate("community", "name avatar isPrivate");
     }
+    await cleanupTempFiles(req);
     return res.status(201).json(new ApiResponse(201, video, isAudio ? "Song published successfully" : "Video published successfully"));
 });
 
