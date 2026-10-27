@@ -8073,7 +8073,9 @@ img, video {
    ========================================================================== */
 
 .ht-auth-page {
-  min-height: 100vh;
+  flex: 1;
+  min-height: 100%;
+  min-height: calc(100vh / var(--app-zoom, 0.9));
   width: 100%;
   background-color: #E5E3DC;
   color: #000000;
@@ -8736,7 +8738,7 @@ img, video {
 /* BOTTOM FOOTER */
 .ht-auth-footer {
   border-top: 1.5px solid #000000;
-  padding: 18px 48px;
+  padding: 16px 48px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -8744,6 +8746,8 @@ img, video {
   font-size: 0.82rem;
   color: #111111;
   box-sizing: border-box;
+  margin-top: auto;
+  width: 100%;
 }
 
 .ht-footer-left {

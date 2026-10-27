@@ -69,7 +69,7 @@ export function renderInstagramAuthPage(container, options = {}) {
               <polygon points="5 3 19 12 5 21 5 3"/>
             </svg>
           </div>
-          <span class="ht-brand-text">HostTube</span>
+          <span class="ht-brand-text">RetroTape</span>
         </div>
       </header>
 
@@ -80,7 +80,7 @@ export function renderInstagramAuthPage(container, options = {}) {
           <!-- LEFT COLUMN: EDITORIAL HEADLINE & CASSETTE SHOWCASE -->
           <div class="ht-showcase-column">
             
-            <div class="ht-welcome-tag">
+            <div class="ht-welcome-tag" id="ht-welcome-tag">
               <span class="ht-orange-sq"></span>
               <span class="ht-tag-text">WELCOME BACK</span>
             </div>
@@ -167,7 +167,7 @@ export function renderInstagramAuthPage(container, options = {}) {
 
                 <!-- LOGIN VIEW -->
                 <div id="ht-login-view">
-                  <h2 class="ht-card-title">Log in to HostTube</h2>
+                  <h2 class="ht-card-title">Log in to RetroTape</h2>
 
                   <!-- INLINE ERROR BANNER FOR LOGIN (High Visibility Brutalist Alert) -->
                   <div class="ht-error-banner" id="ht-login-error" role="alert" style="display: none;">
@@ -347,12 +347,11 @@ export function renderInstagramAuthPage(container, options = {}) {
       <!-- BOTTOM FOOTER -->
       <footer class="ht-auth-footer">
         <div class="ht-footer-left">
-          &copy; 2026 HostTube. All rights reserved.
+          &copy; 2026 RetroTape. All rights reserved.
         </div>
         <div class="ht-footer-right">
           <a href="javascript:void(0)" id="ht-footer-terms">Terms &amp; Conditions</a>
           <a href="javascript:void(0)" id="ht-footer-privacy">Privacy Policy</a>
-          <a href="javascript:void(0)" id="ht-footer-api">Cloudinary API Specs</a>
         </div>
       </footer>
 
@@ -365,6 +364,7 @@ export function renderInstagramAuthPage(container, options = {}) {
   const cardTopBar = container.querySelector("#ht-card-top-bar");
   const switchToRegisterBtn = container.querySelector("#ht-switch-to-register");
   const switchToLoginBtn = container.querySelector("#ht-switch-to-login");
+  const welcomeTag = container.querySelector("#ht-welcome-tag");
 
   // Login elements
   const loginForm = container.querySelector("#ht-login-form");
@@ -401,10 +401,12 @@ export function renderInstagramAuthPage(container, options = {}) {
       loginView.style.display = "none";
       registerView.style.display = "block";
       cardTopBar.textContent = "NEW MEMBER REGISTRATION";
+      if (welcomeTag) welcomeTag.style.display = "none";
     } else {
       registerView.style.display = "none";
       loginView.style.display = "block";
       cardTopBar.textContent = "MEMBER ENTRY";
+      if (welcomeTag) welcomeTag.style.display = "flex";
     }
   }
 
@@ -687,12 +689,9 @@ export function renderInstagramAuthPage(container, options = {}) {
   });
 
   container.querySelector("#ht-footer-terms")?.addEventListener("click", () => {
-    showToast("HostTube Terms & Conditions: Sovereign community physical vault standards apply.", "info", 4000);
+    showToast("RetroTape Terms & Conditions: Sovereign community physical vault standards apply.", "info", 4000);
   });
   container.querySelector("#ht-footer-privacy")?.addEventListener("click", () => {
     showToast("Privacy: Zero tracking, cookie-less session tokens & decentralized data.", "info", 4000);
-  });
-  container.querySelector("#ht-footer-api")?.addEventListener("click", () => {
-    showToast("Media Engine: Cloudinary CDN f_auto, q_auto adaptive compression active.", "info", 4000);
   });
 }
