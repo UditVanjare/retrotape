@@ -1,0 +1,23 @@
+# Robots.txt for RetroTape Analog Tape Vault & Streaming Sanctuary
+# https://retrotape.local
+
+User-agent: *
+Allow: /
+Allow: /explore
+Allow: /community
+Allow: /watch/
+Allow: /channel/
+Allow: /c/
+Allow: /@
+Allow: /playlists
+
+# Disallow private user spaces and administrative endpoints
+Disallow: /dashboard
+Disallow: /studio
+Disallow: /community-admin
+Disallow: /library
+Disallow: /history
+Disallow: /api/
+
+# Specify Sitemap Location
+Sitemap: https://retrotape.local/sitemap.xml

@@ -18,6 +18,15 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
 
   container.innerHTML = `
     <div class="archive-catalog-section">
+      <!-- Archive Catalog Page Heading for SEO & Visual Hierarchy -->
+      <header class="archive-header-banner">
+        <div class="archive-header-telemetry">
+          <span class="vault-orange-box"></span>
+          <span class="archive-header-badge">// SOVEREIGN ARCHIVE CATALOG</span>
+        </div>
+        <h1 class="archive-catalog-headline">${escapeHtml(title)}</h1>
+      </header>
+
       ${
         showFilters
           ? `
@@ -285,7 +294,7 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
               <div class="tape-stripes-bg"></div>
               ${
                 video.thumbnail
-                  ? `<img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)}" class="tape-thumb-image" loading="lazy" />`
+                  ? `<img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)} - ${isSong ? "Audio Track" : isPost ? "Image Post" : "Analog Video Tape"} on RetroTape" class="tape-thumb-image" loading="lazy" />`
                   : ""
               }
               <div class="tape-play-square ${isPost ? "tape-post-square" : ""}" title="${isPost ? "View Post" : isSong ? "Play Audio Track" : "Play Tape"}">
@@ -324,7 +333,7 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
                   <div class="tape-creator-avatar">
                     ${
                       owner.avatar
-                        ? `<img src="${owner.avatar}" alt="${escapeHtml(owner.fullName || "User")}" class="tape-avatar-img" />`
+                        ? `<img src="${owner.avatar}" alt="${escapeHtml(owner.fullName || owner.username || "Creator")}'s avatar" class="tape-avatar-img" />`
                         : `<span>${initials}</span>`
                     }
                   </div>

@@ -294,10 +294,12 @@ export function renderNavbar(slots) {
           <div class="archive-input-row">
             <input 
               type="text" 
+              name="q"
               class="archive-search-field" 
               id="archive-search-input" 
               placeholder="title, tag, uploader" 
               value="${state.searchQuery || ""}" 
+              aria-label="Search the archive by title, tag, or creator"
               autocomplete="off" 
               spellcheck="false" 
             />

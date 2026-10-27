@@ -1,18 +1,97 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RetroTape</title>
-    <meta name="description" content="RetroTape — Authentic physical-analog tape vaults, sovereign community archives, video streaming, and retro turntable decks." />
-    <meta name="theme-color" content="#E7E4DC" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <!-- Primary SEO Metadata -->
+    <title>RetroTape - Sovereign Community Tape Vaults &amp; Analog Streaming</title>
+    <meta name="title" content="RetroTape - Sovereign Community Tape Vaults &amp; Analog Streaming" />
+    <meta name="description" content="RetroTape is an authentic physical-analog tape archive and streaming sanctuary. Curate community vaults, spin tracks on retro turntables, and share sovereign video memories." />
+    <meta name="keywords" content="retrotape, analog tape, physical archive, vhs player, retro turntable, video streaming, community vaults, lo-fi audio, sovereign media, retro web, cassette tape" />
+    <meta name="author" content="RetroTape" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://retrotape.local/" />
+
+    <!-- Mobile & PWA Theme -->
+    <meta name="theme-color" content="#FF3E00" />
+    <meta name="application-name" content="RetroTape" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RetroTape" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RetroTape" />
+    <meta property="og:title" content="RetroTape - Sovereign Community Tape Vaults &amp; Analog Streaming" />
+    <meta property="og:description" content="RetroTape is an authentic physical-analog tape archive and streaming sanctuary. Curate community vaults, spin tracks on retro turntables, and share sovereign video memories." />
+    <meta property="og:url" content="https://retrotape.local/" />
+    <meta property="og:image" content="/og-preview.svg" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="RetroTape Analog Archive &amp; Sovereign Vaults Preview" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@retrotape" />
+    <meta name="twitter:creator" content="@retrotape" />
+    <meta name="twitter:title" content="RetroTape - Sovereign Community Tape Vaults &amp; Analog Streaming" />
+    <meta name="twitter:description" content="RetroTape is an authentic physical-analog tape archive and streaming sanctuary. Curate community vaults, spin tracks on retro turntables, and share sovereign video memories." />
+    <meta name="twitter:image" content="/og-preview.svg" />
+    <meta name="twitter:image:alt" content="RetroTape Analog Archive &amp; Sovereign Vaults Preview" />
 
     <!-- Google Fonts Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-    
+
+    <!-- Favicon & Touch Icon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23FF3E00'/><polygon points='36,25 76,50 36,75' fill='%23000000'/></svg>" />
+    <link rel="apple-touch-icon" href="/og-preview.svg" />
+
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json" id="retrotape-structured-data">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://retrotape.local/#website",
+          "url": "https://retrotape.local/",
+          "name": "RetroTape",
+          "description": "Authentic physical-analog tape vaults, sovereign community archives, video streaming, and retro turntable decks.",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://retrotape.local/explore?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          },
+          "inLanguage": "en-US"
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://retrotape.local/#organization",
+          "name": "RetroTape",
+          "url": "https://retrotape.local/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://retrotape.local/og-preview.svg",
+            "width": 1200,
+            "height": 630
+          },
+          "description": "Authentic physical-analog tape vaults, sovereign community archives, video streaming, and retro turntable decks."
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="app"></div>

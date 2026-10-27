@@ -5,6 +5,7 @@ import { api } from "../api/client.js";
 import { store } from "../state/store.js";
 import { formatViews, formatDuration, formatTimeAgo, getInitials, getThumbnailUrl } from "../utils/formatters.js";
 import { showToast } from "../utils/toast.js";
+import { updateChannelSeo } from "../utils/seo.js";
 
 export async function renderChannelView(container, username) {
   if (!username) {
@@ -40,6 +41,9 @@ export async function renderChannelView(container, username) {
 
     const tapesCount = videos.length;
     const totalViews = videos.reduce((acc, v) => acc + (Number(v.views) || 0), 0);
+
+    // Synchronize rich channel SEO metadata and Schema.org ProfilePage
+    updateChannelSeo(channel, tapesCount);
 
     const initials = getInitials(channel.fullName || channel.username);
     const joinedStr = formatTimeAgo(channel.createdAt);

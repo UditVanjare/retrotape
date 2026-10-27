@@ -4,6 +4,7 @@ import { formatDuration, formatViews, formatTimeAgo, getAvatarUrl, getThumbnailU
 import { showToast } from "../utils/toast.js";
 import { renderRetroTurntable } from "./RetroTurntable.js";
 import { renderPlayerLoader } from "./PlayerLoader.js";
+import { updateVideoSeo } from "../utils/seo.js";
 
 export async function renderWatchView(container, videoId) {
   if (!videoId) {
@@ -108,6 +109,7 @@ export async function renderWatchView(container, videoId) {
     // Fetch video details (also triggers view count increment and watch history on backend)
     const video = await api.getVideoById(videoId);
     currentVideo = video;
+    updateVideoSeo(video);
 
     const activeCommunity = store.getState().activeCommunity;
     const activeCommId = store.getState().activeCommunityId?.toString() || null;

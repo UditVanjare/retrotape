@@ -1,0 +1,17 @@
+{
+  "name": "RetroTape - Physical Tape Vaults & Streaming",
+  "short_name": "RetroTape",
+  "description": "Authentic physical-analog tape archives, sovereign community vaults, video streaming, and retro turntable decks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E0E10",
+  "theme_color": "#FF3E00",
+  "icons": [
+    {
+      "src": "/og-preview.svg",
+      "sizes": "1200x630",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
+import { updateRouteSeo } from "../utils/seo.js";
+
 // RetroTape Client-Side Router
-// Provides HTML5 History API navigation, URL parsing, and state synchronization
+// Provides HTML5 History API navigation, URL parsing, state synchronization, and reactive SEO
 
 class Router {
   constructor() {
@@ -213,47 +215,10 @@ class Router {
   }
 
   /**
-   * Update browser document title based on the active route
+   * Update browser document title and SEO metadata based on the active route
    */
   updateDocumentTitle(view, params = {}) {
-    const brand = "RetroTape";
-    let title = brand;
-    switch (view) {
-      case "home":
-        title = `${brand} - Physical Tape Vaults & Community Streaming`;
-        break;
-      case "explore":
-        if (params.query) {
-          title = `Search: "${params.query}" - ${brand}`;
-        } else if (params.tag && params.tag !== "all") {
-          title = `#${params.tag} Videos - ${brand}`;
-        } else {
-          title = `Explore Videos - ${brand}`;
-        }
-        break;
-      case "watch":
-        title = `Watch Video - ${brand}`;
-        break;
-      case "community":
-        title = `Community Feed - ${brand}`;
-        break;
-      case "subscriptions":
-        title = `Subscribed Channels - ${brand}`;
-        break;
-      case "playlists":
-        title = `Playlists & Vaults - ${brand}`;
-        break;
-      case "dashboard":
-        title = `Creator Studio - ${brand}`;
-        break;
-      case "channel":
-        title = params.username ? `@${params.username} - ${brand}` : `Creator Channel - ${brand}`;
-        break;
-      case "library":
-        title = `Your Library - ${brand}`;
-        break;
-    }
-    document.title = title;
+    updateRouteSeo(view, params);
   }
 
   /**

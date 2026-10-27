@@ -621,6 +621,40 @@ img, video {
   flex-direction: column;
 }
 
+/* Archive Catalog Header Banner */
+.archive-header-banner {
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: var(--border-thin);
+}
+
+.archive-header-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.archive-header-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--tape-orange);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.archive-catalog-headline {
+  font-family: var(--font-sans);
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #000000;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.15;
+}
+
 /* Filter Tabs & Sort Row */
 .archive-filter-row {
   display: flex;
