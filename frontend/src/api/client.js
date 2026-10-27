@@ -115,6 +115,12 @@ class ApiClient {
 
       return data;
     } catch (error) {
+      if (error.message === "Failed to fetch" || error.name === "TypeError") {
+        const netErr = new Error("Unable to connect to server. Please check your network or ensure backend is running.");
+        netErr.status = 0;
+        netErr.isNetworkError = true;
+        throw netErr;
+      }
       throw error;
     }
   }

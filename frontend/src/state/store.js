@@ -1,11 +1,15 @@
-// Global Reactive State Store
+// Global Reactive State Store (Optimized with Parallel Prefetching & Local Cache)
 
 import { api } from "../api/client.js";
 
 class Store {
   constructor() {
+    const savedUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+    const savedComms = JSON.parse(localStorage.getItem("userCommunities") || "[]");
+    const savedActiveComm = JSON.parse(localStorage.getItem("activeCommunity") || "null");
+
     this.state = {
-      currentUser: JSON.parse(localStorage.getItem("currentUser") || "null"),
+      currentUser: savedUser,
       isAuthenticated: Boolean(localStorage.getItem("accessToken")),
       activeView: "home", // "home" | "explore" | "watch" | "community" | "playlists" | "dashboard" | "channel" | "library"
       activeVideoId: null,
@@ -14,14 +18,27 @@ class Store {
       searchQuery: "",
       activeTag: "all",
       categoryFilter: "all",
-      isBackendHealthy: false,
+      isBackendHealthy: true,
       userPlaylists: [],
-      activeCommunity: localStorage.getItem("accessToken") ? JSON.parse(localStorage.getItem("activeCommunity") || "null") : null,
-      activeCommunityId: localStorage.getItem("accessToken") ? localStorage.getItem("activeCommunityId") || null : null,
-      userCommunities: [],
+      activeCommunity: savedActiveComm,
+      activeCommunityId: localStorage.getItem("activeCommunityId") || (savedActiveComm?._id || null),
+      userCommunities: savedComms,
+      isOffline: !navigator.onLine,
     };
 
     this.listeners = new Set();
+
+    // Listen for online/offline connectivity changes
+    window.addEventListener("online", () => {
+      this.state.isOffline = false;
+      this.notify();
+      this.initSession();
+    });
+
+    window.addEventListener("offline", () => {
+      this.state.isOffline = true;
+      this.notify();
+    });
 
     // Listen for global auth logout
     window.addEventListener("auth:logout", () => {
@@ -51,9 +68,16 @@ class Store {
     this.state.isAuthenticated = Boolean(user && localStorage.getItem("accessToken"));
     if (user) {
       localStorage.setItem("currentUser", JSON.stringify(user));
-      this.loadUserCommunities();
+      // Load user communities & playlists concurrently
+      Promise.all([
+        this.loadUserCommunities(),
+        this.loadPlaylists(),
+      ]);
     } else {
       localStorage.removeItem("currentUser");
+      localStorage.removeItem("userCommunities");
+      localStorage.removeItem("activeCommunity");
+      localStorage.removeItem("activeCommunityId");
       this.state.userCommunities = [];
       this.setActiveCommunity(null);
     }
@@ -80,6 +104,7 @@ class Store {
       this.state.userCommunities = [];
       this.state.activeCommunity = null;
       this.state.activeCommunityId = null;
+      localStorage.removeItem("userCommunities");
       localStorage.removeItem("activeCommunity");
       localStorage.removeItem("activeCommunityId");
       this.notify();
@@ -87,15 +112,18 @@ class Store {
     }
     try {
       const comms = await api.getUserCommunities();
-      this.state.userCommunities = comms || [];
-      if (this.state.userCommunities.length > 0) {
-        const found = (comms || []).find((c) => c._id === this.state.activeCommunityId);
+      const list = comms || [];
+      this.state.userCommunities = list;
+      localStorage.setItem("userCommunities", JSON.stringify(list));
+
+      if (list.length > 0) {
+        const found = list.find((c) => c._id === this.state.activeCommunityId);
         if (found) {
           this.state.activeCommunity = found;
           localStorage.setItem("activeCommunity", JSON.stringify(found));
         } else {
           // Select the first joined community
-          this.setActiveCommunity(this.state.userCommunities[0]);
+          this.setActiveCommunity(list[0]);
         }
       } else {
         // User has not joined any community yet
@@ -139,28 +167,71 @@ class Store {
     }
   }
 
+  // Parallelized Session Initialization (Eliminates 4-stage waterfall)
   async initSession() {
-    // Ping healthcheck
-    try {
-      const health = await api.checkHealth();
-      this.setBackendHealthy(health.status === "ok");
-    } catch (e) {
-      this.setBackendHealthy(false);
+    const hasToken = Boolean(localStorage.getItem("accessToken"));
+
+    const tasks = [
+      api.checkHealth().catch(() => ({ status: "error" })),
+    ];
+
+    if (hasToken) {
+      tasks.push(
+        api.getCurrentUser().catch((err) => {
+          console.warn("Session token validation failed:", err.message);
+          return { _sessionError: err };
+        })
+      );
+      tasks.push(api.getUserCommunities().catch(() => null));
+      if (this.state.currentUser?._id) {
+        tasks.push(api.getUserPlaylists(this.state.currentUser._id).catch(() => null));
+      }
     }
 
-    // Refresh current user if token exists
-    if (localStorage.getItem("accessToken")) {
-      try {
-        const user = await api.getCurrentUser();
-        this.setUser(user);
-        // Load user's playlists
-        if (user?._id) {
-          this.loadPlaylists();
+    // Execute concurrently
+    const [healthRes, userRes, commsRes, playlistsRes] = await Promise.all(tasks);
+
+    this.setBackendHealthy(healthRes?.status === "ok");
+
+    if (hasToken) {
+      if (userRes && !userRes._sessionError) {
+        this.state.currentUser = userRes;
+        this.state.isAuthenticated = true;
+        this.state.isOffline = false;
+        localStorage.setItem("currentUser", JSON.stringify(userRes));
+      } else if (userRes?._sessionError) {
+        const err = userRes._sessionError;
+        // If it's a network disconnection / offline error, preserve the session!
+        if (err.status === 0 || err.isNetworkError || !navigator.onLine) {
+          console.warn("Offline/Network issue during session init; keeping cached session.");
+          this.state.isOffline = true;
+        } else if (err.status === 401 || err.status === 403) {
+          // Token is genuinely invalid or expired
+          this.setUser(null);
+          return;
         }
-      } catch (err) {
-        console.warn("Failed to fetch current user session:", err.message);
-        this.setUser(null);
       }
+
+      if (commsRes && Array.isArray(commsRes)) {
+        this.state.userCommunities = commsRes;
+        localStorage.setItem("userCommunities", JSON.stringify(commsRes));
+        if (commsRes.length > 0) {
+          const found = commsRes.find((c) => c._id === this.state.activeCommunityId);
+          if (found) {
+            this.state.activeCommunity = found;
+          } else {
+            this.setActiveCommunity(commsRes[0]);
+          }
+        } else {
+          this.setActiveCommunity(null);
+        }
+      }
+
+      if (playlistsRes && Array.isArray(playlistsRes)) {
+        this.state.userPlaylists = playlistsRes;
+      }
+
+      this.notify();
     }
   }
 

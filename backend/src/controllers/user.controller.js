@@ -14,14 +14,25 @@ const cookieOptions = {
     sameSite: "lax",
 };
 
-const generateAccessAndRefreshTokens = async (userId) => {
-    const user = await User.findById(userId);
+const generateAccessAndRefreshTokens = async (userOrId) => {
+    const user = (userOrId && typeof userOrId.generateAccessToken === "function")
+        ? userOrId
+        : await User.findById(userOrId);
     if (!user) throw new ApiError(404, "User does not exist");
     const accessToken = user.generateAccessToken();
     const refreshToken = user.generateRefreshToken();
     user.refreshToken = refreshToken;
     await user.save({ validateBeforeSave: false });
     return { accessToken, refreshToken };
+};
+
+const sanitizeUser = (userDoc) => {
+    const user = userDoc.toObject ? userDoc.toObject() : { ...userDoc };
+    delete user.password;
+    delete user.refreshToken;
+    delete user.avatarPublicId;
+    delete user.coverImagePublicId;
+    return user;
 };
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -31,7 +42,7 @@ const registerUser = asyncHandler(async (req, res) => {
     const { password } = req.body;
     if (!fullName || !email || !username || !password) throw new ApiError(400, "Full name, email, username, and password are required");
 
-    const existingUser = await User.findOne({ $or: [{ username }, { email }] });
+    const existingUser = await User.findOne({ $or: [{ username }, { email }] }).lean();
     if (existingUser) throw new ApiError(409, "A user with this email or username already exists");
     const avatarPath = req.files?.avatar?.[0]?.path;
     const coverImagePath = req.files?.coverImage?.[0]?.path;
@@ -50,16 +61,15 @@ const registerUser = asyncHandler(async (req, res) => {
         coverImagePublicId: coverImage?.public_id || "",
     });
 
-    // Automatically create default Watch Later playlist for the new user
-    await Playlist.create({
+    // Automatically create default Watch Later playlist asynchronously
+    Playlist.create({
         name: "Watch Later",
         description: "Default tape queue to watch later",
         owner: user._id,
         videos: [],
-    });
+    }).catch((e) => console.warn("Watch later playlist creation error:", e));
 
-    const createdUser = await User.findById(user._id).select(safeUserFields);
-    return res.status(201).json(new ApiResponse(201, createdUser, "User registered successfully"));
+    return res.status(201).json(new ApiResponse(201, sanitizeUser(user), "User registered successfully"));
 });
 
 const loginUser = asyncHandler(async (req, res) => {
@@ -71,12 +81,11 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const user = await User.findOne({ $or: [{ username }, { email }] });
     if (!user || !await user.isPasswordCorrect(password)) throw new ApiError(401, "Invalid credentials");
-    const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user._id);
-    const loggedInUser = await User.findById(user._id).select(safeUserFields);
+    const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user);
     return res.status(200)
         .cookie("accessToken", accessToken, cookieOptions)
         .cookie("refreshToken", refreshToken, cookieOptions)
-        .json(new ApiResponse(200, { user: loggedInUser, accessToken, refreshToken }, "User logged in successfully"));
+        .json(new ApiResponse(200, { user: sanitizeUser(user), accessToken, refreshToken }, "User logged in successfully"));
 });
 
 const logoutUser = asyncHandler(async (req, res) => {

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import compression from "compression";
 import { ApiError } from "./utils/ApiError.js";
 import { handleMulterError, cleanupTempFiles } from "./middlewares/multer.middlewares.js";
 import userRouter from "./routes/user.routes.js";
@@ -20,6 +21,7 @@ const allowedOrigins = process.env.CORS_ORIGIN && process.env.CORS_ORIGIN.trim()
     : true;
 
 app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use(compression());
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.static("public"));

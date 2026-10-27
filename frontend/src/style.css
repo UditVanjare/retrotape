@@ -7949,4 +7949,890 @@ img, video {
   }
 }
 
+/* ==========================================================================
+   TOAST NOTIFICATION SYSTEM (FIX & ENHANCE)
+   ========================================================================== */
+
+.toast-container {
+  position: fixed !important;
+  top: 24px !important;
+  right: 24px !important;
+  z-index: 9999999 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  pointer-events: none !important;
+  max-width: 420px !important;
+  width: calc(100% - 48px) !important;
+}
+
+.toast-item {
+  pointer-events: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px 18px !important;
+  border-radius: 12px !important;
+  background: rgba(18, 18, 18, 0.95) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 1px rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-size: 0.9rem !important;
+  line-height: 1.4 !important;
+  animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  transition: opacity 0.3s ease, transform 0.3s ease !important;
+}
+
+.toast-item.toast-error {
+  border-color: rgba(237, 73, 86, 0.8) !important;
+  background: linear-gradient(135deg, rgba(45, 12, 18, 0.98), rgba(18, 18, 18, 0.98)) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(237, 73, 86, 0.3) !important;
+}
+
+.toast-item.toast-success {
+  border-color: rgba(0, 245, 160, 0.8) !important;
+  background: linear-gradient(135deg, rgba(10, 40, 28, 0.98), rgba(18, 18, 18, 0.98)) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 245, 160, 0.3) !important;
+}
+
+.toast-item.toast-info {
+  border-color: rgba(56, 151, 240, 0.8) !important;
+  background: linear-gradient(135deg, rgba(12, 28, 52, 0.98), rgba(18, 18, 18, 0.98)) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(56, 151, 240, 0.3) !important;
+}
+
+.toast-icon {
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.toast-content {
+  flex: 1 !important;
+  font-weight: 500 !important;
+  word-break: break-word !important;
+}
+
+.toast-close {
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  padding: 0 4px !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease !important;
+}
+.toast-close:hover {
+  color: #FFFFFF !important;
+}
+
+.toast-fade-out {
+  opacity: 0 !important;
+  transform: translateX(40px) !important;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* Modal form error banner */
+.modal-auth-error-banner {
+  color: #ff4d6d;
+  background: rgba(255, 77, 109, 0.12);
+  border: 1px solid #ff4d6d;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  animation: igShake 0.4s ease-in-out;
+}
+
+.form-input.input-error {
+  border-color: #ff4d6d !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 109, 0.25) !important;
+}
+
+/* ==========================================================================
+   HOSTTUBE BRUTALIST MEMBER ENTRY & AUTHENTICATION PAGE
+   Matching exact reference design: Warm paper background, massive brutalist
+   headline, physical cassette tape box with custom titles, hard-shadow cards.
+   ========================================================================== */
+
+.ht-auth-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #E5E3DC;
+  color: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow-x: hidden;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-sizing: border-box;
+}
+
+/* TOP HEADER */
+.ht-auth-header {
+  padding: 24px 48px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.ht-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ht-logo-icon {
+  width: 32px;
+  height: 32px;
+  background-color: #FF3E00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.ht-brand-text {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: #000000;
+}
+
+/* MAIN CONTAINER */
+.ht-auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 48px 36px;
+}
+
+.ht-auth-grid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 56px;
+  max-width: 1080px;
+  width: 100%;
+}
+
+/* LEFT SHOWCASE COLUMN */
+.ht-showcase-column {
+  flex: 1;
+  max-width: 540px;
+}
+
+.ht-welcome-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ht-orange-sq {
+  width: 9px;
+  height: 9px;
+  background-color: #FF3E00;
+  display: inline-block;
+}
+
+.ht-tag-text {
+  font-family: monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #111111;
+}
+
+.ht-headline {
+  font-size: 4.8rem;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #000000;
+  margin: 14px 0 32px;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* CASSETTE TAPES VAULT BOX */
+.ht-tape-vault-box {
+  position: relative;
+  width: 440px;
+  max-width: 100%;
+  height: 260px;
+  background: #181818;
+  border: 2px solid #000000;
+  box-shadow: 8px 8px 0px #000000;
+  overflow: hidden;
+}
+
+.ht-stripes-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(45deg, #181818, #181818 14px, #131313 14px, #131313 28px);
+  opacity: 0.95;
+}
+
+/* CASSETTES */
+.ht-cassette {
+  position: absolute;
+  border: 2.5px solid #FFFFFF;
+  background: #1C1C1C;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* BACK CASSETTE (SYNTHWAVE DREAMS - SIDE B) */
+.ht-cassette-back {
+  left: 20px;
+  top: 22px;
+  width: 285px;
+  height: 160px;
+  transform: rotate(-7deg);
+  z-index: 1;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.7);
+}
+
+.ht-tape-header-label {
+  padding: 6px 12px;
+  border-bottom: 2px solid #000000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ht-tape-label-white {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.ht-side-tag {
+  font-family: monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #222222;
+}
+
+.ht-tape-title {
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: -0.3px;
+  color: #000000;
+  text-transform: uppercase;
+}
+
+.ht-tape-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 14px;
+  position: relative;
+  background: #141414;
+}
+
+.ht-spool-hole.ht-spool-large {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ht-spool-inner-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #000000;
+}
+
+.ht-tape-view-window {
+  width: 50px;
+  height: 18px;
+  border: 1.5px solid #444444;
+  background: #0C0C0C;
+  border-radius: 2px;
+  position: relative;
+}
+
+.ht-tape-reel-line {
+  height: 2px;
+  background: #666666;
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ht-spool-hole.ht-spool-gear {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #000000;
+  border: 2px solid #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ht-gear-teeth {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px dashed #FFFFFF;
+}
+
+/* FRONT CASSETTE (CYBER CHRONICLES - SIDE A) */
+.ht-cassette-front {
+  left: 170px;
+  top: 80px;
+  width: 265px;
+  height: 155px;
+  transform: rotate(3.5deg);
+  z-index: 2;
+  box-shadow: 8px 8px 0px #000000;
+}
+
+.ht-tape-label-orange {
+  background: #FF3E00;
+  color: #000000;
+}
+
+.ht-tape-label-orange .ht-side-tag,
+.ht-tape-label-orange .ht-tape-title {
+  color: #000000;
+}
+
+.ht-spool-gear-toothed {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #000000;
+  border: 2px solid #FFFFFF;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ht-cog-tooth {
+  position: absolute;
+  width: 3px;
+  height: 18px;
+  background: #FFFFFF;
+}
+
+.ht-cog-tooth.t1 { transform: rotate(0deg); }
+.ht-cog-tooth.t2 { transform: rotate(30deg); }
+.ht-cog-tooth.t3 { transform: rotate(60deg); }
+.ht-cog-tooth.t4 { transform: rotate(90deg); }
+.ht-cog-tooth.t5 { transform: rotate(120deg); }
+.ht-cog-tooth.t6 { transform: rotate(150deg); }
+
+.ht-cog-center {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #000000;
+  border: 2px solid #FFFFFF;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ht-red-pin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FF3E00;
+}
+
+/* RIGHT COLUMN - BRUTALIST MEMBER ENTRY CARD */
+.ht-card-column {
+  width: 380px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.ht-brutalist-card {
+  background: #FFFFFF;
+  border: 2px solid #000000;
+  box-shadow: 10px 10px 0px #000000;
+  display: flex;
+  flex-direction: column;
+}
+
+.ht-card-top-bar {
+  padding: 10px 18px;
+  border-bottom: 2px solid #000000;
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #000000;
+  background: #FFFFFF;
+  text-transform: uppercase;
+}
+
+.ht-card-body {
+  padding: 28px 24px 30px;
+}
+
+.ht-card-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #000000;
+  margin: 0 0 22px;
+  letter-spacing: -0.5px;
+}
+
+.ht-card-subtitle {
+  font-size: 0.85rem;
+  color: #555555;
+  margin: -14px 0 20px;
+  line-height: 1.4;
+  font-family: monospace;
+}
+
+/* HIGH-VISIBILITY INLINE ERROR BANNER */
+.ht-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #FFF0F0;
+  border: 2px solid #D62828;
+  box-shadow: 4px 4px 0px #000000;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  color: #B00020;
+  font-family: monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ht-error-badge {
+  background: #D62828;
+  color: #FFFFFF;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ht-error-message {
+  flex: 1;
+  word-break: break-word;
+}
+
+.ht-shake {
+  animation: htShake 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes htShake {
+  10%, 90% { transform: translate3d(-3px, 0, 0); }
+  20%, 80% { transform: translate3d(5px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+  40%, 60% { transform: translate3d(5px, 0, 0); }
+}
+
+/* FORM ELEMENTS */
+.ht-form-group {
+  margin-bottom: 18px;
+}
+
+.ht-field-label {
+  font-family: monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #333333;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.ht-text-input {
+  background: #E5E3DC;
+  border: 2px solid #000000;
+  padding: 13px 14px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 600;
+  color: #000000;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  border-radius: 0;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.ht-text-input:focus {
+  background: #FFFFFF;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.ht-text-input.ht-input-error {
+  border-color: #D62828 !important;
+  background: #FFF5F5 !important;
+}
+
+/* PASSWORD INPUT GROUP WITH SHOW/HIDE BUTTON */
+.ht-password-input-group {
+  display: flex;
+  border: 2px solid #000000;
+  background: #E5E3DC;
+  box-sizing: border-box;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.ht-password-input-group:focus-within {
+  background: #FFFFFF;
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.ht-password-field {
+  border: none;
+  background: transparent;
+  flex: 1;
+  padding: 13px 14px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  font-weight: 600;
+  color: #000000;
+  outline: none;
+  border-radius: 0;
+  min-width: 0;
+}
+
+.ht-show-btn {
+  border: none;
+  border-left: 2px solid #000000;
+  background: transparent;
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0 16px;
+  cursor: pointer;
+  color: #000000;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.ht-show-btn:hover {
+  background: #D9D7D0;
+}
+
+.ht-password-input-group.ht-input-error {
+  border-color: #D62828 !important;
+  background: #FFF5F5 !important;
+}
+
+/* BUTTONS */
+.ht-btn-primary {
+  background: #FF3E00;
+  color: #000000;
+  border: 2px solid #000000;
+  box-shadow: 4px 4px 0px #000000;
+  width: 100%;
+  padding: 13px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  border-radius: 0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  user-select: none;
+}
+
+.ht-btn-primary:hover:not(:disabled) {
+  background: #FF5500;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px #000000;
+}
+
+.ht-btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.ht-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ht-forgot-wrap {
+  text-align: center;
+  margin: 16px 0 18px;
+}
+
+.ht-forgot-link {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #222222;
+  text-decoration: underline;
+  transition: color 0.15s;
+}
+
+.ht-forgot-link:hover {
+  color: #FF3E00;
+}
+
+/* OR DIVIDER */
+.ht-divider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.ht-divider-line {
+  flex: 1;
+  height: 2px;
+  background: #000000;
+}
+
+.ht-divider-text {
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #000000;
+}
+
+/* SECONDARY BUTTON */
+.ht-btn-secondary {
+  background: #EFEFEA;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0px #000000;
+  width: 100%;
+  padding: 13px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+  color: #000000;
+  font-family: inherit;
+  border-radius: 0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  user-select: none;
+}
+
+.ht-btn-secondary:hover {
+  background: #E5E5DE;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #000000;
+}
+
+.ht-btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+/* QUICK DEMO ACCESS */
+.ht-demo-access-btn {
+  margin-top: 12px;
+  background: transparent;
+  border: 1.5px dashed #000000;
+  padding: 9px;
+  font-family: monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+  color: #000000;
+  transition: background 0.15s;
+}
+
+.ht-demo-access-btn:hover {
+  background: rgba(255, 62, 0, 0.12);
+  border-color: #FF3E00;
+}
+
+/* AVATAR SELECTOR IN REGISTRATION */
+.ht-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #E5E3DC;
+  border: 2px solid #000000;
+  padding: 8px 12px;
+}
+
+.ht-avatar-thumb {
+  width: 40px;
+  height: 40px;
+  background: #FF3E00;
+  border: 1.5px solid #000000;
+  color: #000000;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ht-avatar-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ht-avatar-choose-btn {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #000000;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ht-avatar-choose-btn:hover {
+  color: #FF3E00;
+}
+
+.ht-avatar-hint {
+  font-family: monospace;
+  font-size: 0.72rem;
+  color: #666666;
+}
+
+/* BOTTOM FOOTER */
+.ht-auth-footer {
+  border-top: 1.5px solid #000000;
+  padding: 18px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: monospace;
+  font-size: 0.82rem;
+  color: #111111;
+  box-sizing: border-box;
+}
+
+.ht-footer-left {
+  font-weight: 600;
+}
+
+.ht-footer-right a {
+  color: #111111;
+  text-decoration: none;
+  margin-left: 24px;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.ht-footer-right a:hover {
+  color: #FF3E00;
+  text-decoration: underline;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 960px) {
+  .ht-auth-header {
+    padding: 20px 24px 8px;
+  }
+
+  .ht-auth-main {
+    padding: 16px 24px 28px;
+  }
+
+  .ht-auth-grid {
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .ht-showcase-column {
+    max-width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ht-headline {
+    font-size: 3.5rem;
+  }
+
+  .ht-card-column {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .ht-auth-footer {
+    padding: 16px 24px;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .ht-footer-right a {
+    margin: 0 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ht-headline {
+    font-size: 2.8rem;
+  }
+
+  .ht-tape-vault-box {
+    width: 320px;
+    height: 200px;
+  }
+
+  .ht-cassette-back {
+    width: 220px;
+    height: 125px;
+    left: 10px;
+    top: 15px;
+  }
+
+  .ht-cassette-front {
+    width: 210px;
+    height: 120px;
+    left: 100px;
+    top: 60px;
+  }
+}
+
+
+
 

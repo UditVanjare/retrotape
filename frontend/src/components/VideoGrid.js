@@ -149,36 +149,54 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
   async function fetchVideos() {
     if (isLoading) return;
     isLoading = true;
+  // Module-level in-memory cache for video catalog
+  const activeCommId = store.getState().activeCommunityId;
+  const cacheKey = `${activeCommId || "null"}_${currentPage}_${currentTag}_${currentQuery}_${currentSort}_${currentSortType}`;
+  const cached = window.__retrotapeVideoCache?.get(cacheKey);
+
+  if (cached && Date.now() - cached.timestamp < 120000) {
+    // 0ms instant render from cache
+    renderCards(cached.videos);
+    renderPagination(cached.page, cached.totalPages);
+  } else {
     gridEl.innerHTML = `
       <div class="tape-loading-state">
         <div class="tape-loading-spinner"></div>
         <div class="tape-loading-text">SEARCHING PHYSICAL ARCHIVES...</div>
       </div>
     `;
+  }
 
-    try {
-      const activeComm = store.getState().activeCommunity;
-      const activeCommId = store.getState().activeCommunityId;
-      const isSongFilter = currentTag === "songs" || currentTag === "audio";
-      const isPostFilter = currentTag === "posts" || currentTag === "post";
-      const res = await api.getAllVideos({
-        page: currentPage,
-        limit: 12,
-        query: currentQuery,
-        tag: !isSongFilter && !isPostFilter && currentTag !== "all" ? currentTag : "",
-        mediaType: isSongFilter ? "audio" : isPostFilter ? "post" : "",
-        sortBy: currentSort,
-        sortType: currentSortType,
-        communityId: activeCommId || "null",
-      });
+  try {
+    const isSongFilter = currentTag === "songs" || currentTag === "audio";
+    const isPostFilter = currentTag === "posts" || currentTag === "post";
+    const res = await api.getAllVideos({
+      page: currentPage,
+      limit: 12,
+      query: currentQuery,
+      tag: !isSongFilter && !isPostFilter && currentTag !== "all" ? currentTag : "",
+      mediaType: isSongFilter ? "audio" : isPostFilter ? "post" : "",
+      sortBy: currentSort,
+      sortType: currentSortType,
+      communityId: activeCommId || "null",
+    });
 
-      const videos = res.videos || [];
-      totalPages = res.totalPages || 1;
-      totalVideosCount = res.total !== undefined ? res.total : videos.length;
+    const videos = res.videos || [];
+    totalPages = res.totalPages || 1;
+    totalVideosCount = res.total !== undefined ? res.total : videos.length;
 
-      renderCards(videos);
-      renderPagination(res.page || currentPage, totalPages);
-    } catch (error) {
+    // Cache the fresh result
+    if (!window.__retrotapeVideoCache) window.__retrotapeVideoCache = new Map();
+    window.__retrotapeVideoCache.set(cacheKey, {
+      videos,
+      page: res.page || currentPage,
+      totalPages,
+      timestamp: Date.now(),
+    });
+
+    renderCards(videos);
+    renderPagination(res.page || currentPage, totalPages);
+  } catch (error) {
       console.warn("Failed to load videos:", error);
       gridEl.innerHTML = `
         <div class="tape-empty-box">

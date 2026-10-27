@@ -25,6 +25,11 @@ const videoSchema = new Schema(
     { timestamps: true }
 );
 
+videoSchema.index({ community: 1, isPublished: 1, createdAt: -1 });
+videoSchema.index({ isPublished: 1, mediaType: 1, createdAt: -1 });
+videoSchema.index({ owner: 1, isPublished: 1, createdAt: -1 });
+videoSchema.index({ tags: 1, isPublished: 1, createdAt: -1 });
+
 videoSchema.plugin(mongooseAggregatePaginate);
 
 export const Video = mongoose.model("Video", videoSchema);

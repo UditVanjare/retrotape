@@ -61,10 +61,14 @@ export function formatTimeAgo(dateString) {
   return `${diffInYears}y ago`;
 }
 
-// Generate fallback avatar URL with username
+// Generate fallback avatar URL with username & Cloudinary auto-compression
 export function getAvatarUrl(url, name = "User") {
-  if (url && typeof url === "string" && url.trim().length > 0) return url;
-  const initial = encodeURIComponent(name.charAt(0).toUpperCase() || "U");
+  if (url && typeof url === "string" && url.trim().length > 0) {
+    if (url.includes("cloudinary.com") && !url.includes("f_auto")) {
+      return url.replace("/upload/", "/upload/f_auto,q_auto,w_160,c_fill/");
+    }
+    return url;
+  }
   return `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(name)}&backgroundColor=061a15`;
 }
 
@@ -78,9 +82,14 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
-// Generate fallback thumbnail (retro tape theme)
+// Generate fallback thumbnail with Cloudinary auto-compression
 export function getThumbnailUrl(url) {
-  if (url && typeof url === "string" && url.trim().length > 0) return url;
+  if (url && typeof url === "string" && url.trim().length > 0) {
+    if (url.includes("cloudinary.com") && !url.includes("f_auto")) {
+      return url.replace("/upload/", "/upload/f_auto,q_auto,w_640,c_fill/");
+    }
+    return url;
+  }
   return "/retro-empty-tape.svg";
 }
 

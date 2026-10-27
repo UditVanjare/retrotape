@@ -23,6 +23,8 @@ export function initAuthModal() {
       <div class="modal-body">
         <!-- LOGIN FORM -->
         <form id="login-form">
+          <div id="modal-login-error" class="modal-auth-error-banner" style="display: none;" role="alert"></div>
+
           <div class="form-group">
             <label class="form-label">Username or Email *</label>
             <input 
@@ -54,6 +56,8 @@ export function initAuthModal() {
 
         <!-- REGISTER FORM -->
         <form id="register-form" style="display: none;">
+          <div id="modal-reg-error" class="modal-auth-error-banner" style="display: none;" role="alert"></div>
+
           <div class="form-group">
             <label class="form-label">Full Name *</label>
             <input 
@@ -163,12 +167,44 @@ export function initAuthModal() {
   tabLogin.addEventListener("click", showLoginTab);
   tabRegister.addEventListener("click", showRegisterTab);
 
+  const loginErrorBanner = modalEl.querySelector("#modal-login-error");
+  const regErrorBanner = modalEl.querySelector("#modal-reg-error");
+  const loginIdentityInput = modalEl.querySelector("#login-identity");
+  const loginPasswordInput = modalEl.querySelector("#login-password");
+
+  const clearModalErrors = () => {
+    loginErrorBanner.style.display = "none";
+    loginErrorBanner.textContent = "";
+    regErrorBanner.style.display = "none";
+    regErrorBanner.textContent = "";
+    loginIdentityInput.classList.remove("input-error");
+    loginPasswordInput.classList.remove("input-error");
+  };
+
+  loginIdentityInput.addEventListener("input", clearModalErrors);
+  loginPasswordInput.addEventListener("input", clearModalErrors);
+
   // Handle Login
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const identity = modalEl.querySelector("#login-identity").value.trim();
-    const password = modalEl.querySelector("#login-password").value;
+    clearModalErrors();
+
+    const identity = loginIdentityInput.value.trim();
+    const password = loginPasswordInput.value;
     const submitBtn = modalEl.querySelector("#login-submit-btn");
+
+    if (!identity) {
+      loginErrorBanner.textContent = "Username or email is required";
+      loginErrorBanner.style.display = "block";
+      loginIdentityInput.classList.add("input-error");
+      return;
+    }
+    if (!password) {
+      loginErrorBanner.textContent = "Password is required";
+      loginErrorBanner.style.display = "block";
+      loginPasswordInput.classList.add("input-error");
+      return;
+    }
 
     const isEmail = identity.includes("@");
     const credentials = {
@@ -187,7 +223,15 @@ export function initAuthModal() {
       store.loadPlaylists();
       store.setView("home");
     } catch (err) {
-      showToast(err.message || "Invalid credentials", "error");
+      let msg = err.message || "Invalid credentials";
+      if (msg.toLowerCase().includes("invalid credentials") || err.status === 401) {
+        msg = "Sorry, your password or username was incorrect. Please check your credentials.";
+      }
+      loginErrorBanner.textContent = msg;
+      loginErrorBanner.style.display = "block";
+      loginIdentityInput.classList.add("input-error");
+      loginPasswordInput.classList.add("input-error");
+      showToast(msg, "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Sign In to RetroTape";
@@ -197,6 +241,8 @@ export function initAuthModal() {
   // Handle Register
   registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    clearModalErrors();
+
     const fullName = modalEl.querySelector("#reg-fullname").value.trim();
     const email = modalEl.querySelector("#reg-email").value.trim();
     const username = modalEl.querySelector("#reg-username").value.trim();
@@ -206,6 +252,8 @@ export function initAuthModal() {
     const submitBtn = modalEl.querySelector("#register-submit-btn");
 
     if (!avatarFile) {
+      regErrorBanner.textContent = "Avatar image file is required for registration";
+      regErrorBanner.style.display = "block";
       showToast("Avatar image is required for profile creation", "error");
       return;
     }
@@ -234,7 +282,13 @@ export function initAuthModal() {
       store.loadPlaylists();
       store.setView("home");
     } catch (err) {
-      showToast(err.message || "Registration failed", "error");
+      let msg = err.message || "Registration failed";
+      if (msg.toLowerCase().includes("exists") || err.status === 409) {
+        msg = "A user with this email or username already exists.";
+      }
+      regErrorBanner.textContent = msg;
+      regErrorBanner.style.display = "block";
+      showToast(msg, "error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Create & Register Account";

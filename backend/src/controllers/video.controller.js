@@ -76,7 +76,8 @@ const getAllVideos = asyncHandler(async (req, res) => {
             .skip((page - 1) * limit)
             .limit(limit)
             .populate("owner", "fullName username avatar")
-            .populate("community", "name avatar isPrivate"),
+            .populate("community", "name avatar isPrivate")
+            .lean(),
         Video.countDocuments(filter),
     ]);
 

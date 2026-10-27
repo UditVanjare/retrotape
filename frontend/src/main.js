@@ -21,6 +21,7 @@ import { initSettingsModal } from "./components/SettingsModal.js";
 import { initCreateCommunityModal } from "./components/CreateCommunityModal.js";
 import { initDiscoverCommunitiesModal } from "./components/DiscoverCommunitiesModal.js";
 import { initLegalSlideModal } from "./components/LegalSlideModal.js";
+import { renderInstagramAuthPage } from "./components/InstagramAuthPage.js";
 import { initRouter } from "./router/router.js";
 
 // Initialize Modals (Single instance in DOM)
@@ -32,29 +33,57 @@ initDiscoverCommunitiesModal();
 initLegalSlideModal();
 
 const appRoot = document.getElementById("app");
-appRoot.innerHTML = `
-  <div class="app-layout">
-    <div id="community-rail-slot" class="site-community-rail"></div>
-    <aside id="sidebar-slot" class="site-sidebar"></aside>
-    <div class="main-column">
-      <header id="topbar-slot" class="site-topbar"></header>
-      <main id="app-main-content" class="main-content-slot"></main>
+
+let currentLayout = null; // "auth" | "app"
+let communityRailSlot = null;
+let sidebarSlot = null;
+let topbarSlot = null;
+let mainContent = null;
+let footerSlot = null;
+
+function mountAppLayout() {
+  if (currentLayout === "app" && mainContent) return;
+
+  appRoot.innerHTML = `
+    <div class="app-layout">
+      <div id="community-rail-slot" class="site-community-rail"></div>
+      <aside id="sidebar-slot" class="site-sidebar"></aside>
+      <div class="main-column">
+        <header id="topbar-slot" class="site-topbar"></header>
+        <main id="app-main-content" class="main-content-slot"></main>
+      </div>
     </div>
-  </div>
-  <div id="footer-slot"></div>
-`;
+    <div id="footer-slot"></div>
+  `;
 
-const communityRailSlot = document.getElementById("community-rail-slot");
-const sidebarSlot = document.getElementById("sidebar-slot");
-const topbarSlot = document.getElementById("topbar-slot");
-const mainContent = document.getElementById("app-main-content");
-const footerSlot = document.getElementById("footer-slot");
+  communityRailSlot = document.getElementById("community-rail-slot");
+  sidebarSlot = document.getElementById("sidebar-slot");
+  topbarSlot = document.getElementById("topbar-slot");
+  mainContent = document.getElementById("app-main-content");
+  footerSlot = document.getElementById("footer-slot");
 
-// Render persistent footer
-renderFooter(footerSlot);
+  renderFooter(footerSlot);
+  currentLayout = "app";
+}
+
+function mountAuthLayout() {
+  if (currentLayout === "auth") return;
+  appRoot.innerHTML = "";
+  renderInstagramAuthPage(appRoot);
+  currentLayout = "auth";
+}
 
 // View Router
 function renderCurrentView(state) {
+  // If user is not authenticated, show the Instagram Login / Create Account page at start
+  if (!state.isAuthenticated) {
+    mountAuthLayout();
+    return;
+  }
+
+  // User is authenticated: mount the app layout
+  mountAppLayout();
+
   // Always update Community Rail, Sidebar & Topbar with current state
   renderCommunityRail(communityRailSlot);
   renderNavbar({ sidebarSlot, topbarSlot });
