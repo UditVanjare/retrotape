@@ -20,6 +20,10 @@ export function renderNavbar(slots) {
   const user = state.currentUser;
   const isAuth = state.isAuthenticated;
   const activeView = state.activeView;
+  const userComms = state.userCommunities || [];
+  const activeCommunity = state.activeCommunity;
+  const activeCommId = state.activeCommunityId || activeCommunity?._id;
+  const activeInitials = activeCommunity?.name ? getInitials(activeCommunity.name) : "RT";
 
   // 1. RENDER SIDEBAR
   if (sidebarContainer) {
@@ -36,7 +40,6 @@ export function renderNavbar(slots) {
     const displayName = isLoggedIn ? (user?.fullName || user?.username || "Creator") : "Sign In";
     const subTitle = isLoggedIn ? "Your account" : "Click to sign in";
 
-    const activeCommunity = store.getState().activeCommunity;
     const currentUserId = (user?._id || user?.id)?.toString();
     const ownerId = (activeCommunity?.owner?._id || activeCommunity?.owner)?.toString();
     const isCommunityAdmin = Boolean(
@@ -72,33 +75,82 @@ export function renderNavbar(slots) {
         <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close menu">&times;</button>
       </div>
 
-      <!-- Active Scope / Community Context Indicator -->
-      <div class="sidebar-context-badge ${activeCommunity ? "is-community" : "is-empty-comm"}">
-        ${
-          activeCommunity
-            ? `
-          <div class="context-pill">
-            <span class="context-dot"></span>
-            <span class="context-type">${activeCommunity.isPrivate ? "🔒 PRIVATE COMM" : "🌐 COMMUNITY"}</span>
+      <!-- Community Switcher Drawer (State 1 Closed / State 2 Open) -->
+      <div class="sidebar-comm-drawer-wrap" id="sidebar-comm-drawer-wrap">
+        <div class="sidebar-comm-drawer-label" id="comm-drawer-label">COMMUNITY</div>
+
+        <button type="button" class="sidebar-comm-drawer-trigger" id="comm-drawer-trigger" aria-expanded="false" aria-label="Toggle Community Switcher">
+          <div class="comm-drawer-avatar">
+            ${
+              activeCommunity?.avatar
+                ? `<img src="${activeCommunity.avatar}" alt="${escapeHtml(activeCommunity.name)}" class="comm-drawer-avatar-img" />`
+                : `<span class="comm-drawer-avatar-initials">${activeInitials}</span>`
+            }
           </div>
-          <div class="context-comm-name" title="${escapeHtml(activeCommunity.name)}">
-            ${escapeHtml(activeCommunity.name)}
+          <div class="comm-drawer-info">
+            <div class="comm-drawer-name" title="${escapeHtml(activeCommunity?.name || "Join a Community")}">
+              ${escapeHtml(activeCommunity?.name || "Join a Community")}
+            </div>
+            <div class="comm-drawer-meta">
+              ${
+                activeCommunity
+                  ? `${activeCommunity.isPrivate ? "🔒 Private" : "🌐 Public"} · ${activeCommunity.membersCount || 1} ${(activeCommunity.membersCount || 1) === 1 ? "member" : "members"}`
+                  : "Click to select or join"
+              }
+            </div>
           </div>
-          <div class="context-comm-sub">${activeCommunity.membersCount || 1} ${(activeCommunity.membersCount || 1) === 1 ? "member" : "members"}</div>
-        `
-            : `
-          <div class="context-pill">
-            <span class="context-dot" style="background: #888;"></span>
-            <span class="context-type">NO COMMUNITY</span>
+          <div class="comm-drawer-chevron">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </div>
-          <div class="context-comm-name" style="font-size: 0.82rem; color: #888;">
-            Not Joined Yet
+        </button>
+
+        <!-- Dropdown Drawer List (STATE 2) -->
+        <div class="sidebar-comm-drawer-dropdown" id="comm-drawer-dropdown">
+          <div class="comm-drawer-list">
+            ${
+              userComms.length > 0
+                ? userComms
+                    .map((comm) => {
+                      const isActive = comm._id === (activeCommunity?._id || activeCommId);
+                      const initials = getInitials(comm.name || "C");
+                      return `
+                        <button type="button" class="comm-drawer-item ${isActive ? "active" : ""}" data-comm-switch-id="${comm._id}">
+                          <div class="comm-drawer-avatar">
+                            ${
+                              comm.avatar
+                                ? `<img src="${comm.avatar}" alt="${escapeHtml(comm.name)}" class="comm-drawer-avatar-img" />`
+                                : `<span class="comm-drawer-avatar-initials">${initials}</span>`
+                            }
+                          </div>
+                          <div class="comm-drawer-info">
+                            <div class="comm-drawer-name">${escapeHtml(comm.name)}</div>
+                            <div class="comm-drawer-meta">${comm.isPrivate ? "🔒 Private vault" : `🌐 Public · ${comm.membersCount || 1} ${(comm.membersCount || 1) === 1 ? "member" : "members"}`}</div>
+                          </div>
+                          ${isActive ? `<span class="comm-drawer-check">✓</span>` : ""}
+                        </button>
+                      `;
+                    })
+                    .join("")
+                : `
+                  <div style="padding: 16px; font-family: var(--font-mono); font-size: 0.75rem; color: #666; text-align: center;">
+                    No communities joined yet. Create or discover one below!
+                  </div>
+                `
+            }
           </div>
-          <button type="button" class="btn-join-comm-sidebar" id="sidebar-find-comm-btn" title="Explore Communities">
-            + Join a Community
-          </button>
-        `
-        }
+
+          <div class="comm-drawer-actions">
+            <button type="button" class="comm-drawer-action-btn btn-create" id="comm-drawer-btn-create">
+              <span>+ Create</span>
+            </button>
+            <button type="button" class="comm-drawer-action-btn btn-discover" id="comm-drawer-btn-discover">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <span>Discover</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Nav Links -->
@@ -197,6 +249,72 @@ export function renderNavbar(slots) {
     sidebarContainer.querySelector("#sidebar-close-btn")?.addEventListener("click", () => {
       closeMobileSidebar();
     });
+
+    // Community Drawer Switcher Toggle & Selection (Matching State 1 Closed / State 2 Open)
+    const commDrawerWrap = sidebarContainer.querySelector("#sidebar-comm-drawer-wrap");
+    const commDrawerToggle = sidebarContainer.querySelector("#comm-drawer-trigger");
+    const commDrawerLabel = sidebarContainer.querySelector("#comm-drawer-label");
+
+    commDrawerToggle?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = commDrawerWrap?.classList.toggle("is-open");
+      commDrawerToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
+      if (commDrawerLabel) {
+        commDrawerLabel.textContent = isOpen ? "SWITCH COMMUNITY" : "COMMUNITY";
+      }
+    });
+
+    sidebarContainer.querySelectorAll("[data-comm-switch-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const commId = btn.getAttribute("data-comm-switch-id");
+        const targetComm = userComms.find((c) => c._id === commId);
+        if (targetComm) {
+          store.setActiveCommunity(targetComm, "home");
+        }
+        commDrawerWrap?.classList.remove("is-open");
+        if (commDrawerLabel) commDrawerLabel.textContent = "COMMUNITY";
+        closeMobileSidebar();
+      });
+    });
+
+    sidebarContainer.querySelector("#comm-drawer-btn-create")?.addEventListener("click", () => {
+      commDrawerWrap?.classList.remove("is-open");
+      if (commDrawerLabel) commDrawerLabel.textContent = "COMMUNITY";
+      closeMobileSidebar();
+      if (!isLoggedIn) {
+        window.dispatchEvent(new CustomEvent("modal:open-auth", { detail: { mode: "login" } }));
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("modal:open-create-community"));
+    });
+
+    sidebarContainer.querySelector("#comm-drawer-btn-discover")?.addEventListener("click", () => {
+      commDrawerWrap?.classList.remove("is-open");
+      if (commDrawerLabel) commDrawerLabel.textContent = "COMMUNITY";
+      closeMobileSidebar();
+      const sec = document.getElementById("join-communities-section");
+      if (sec) {
+        sec.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.dispatchEvent(new CustomEvent("modal:open-discover-communities"));
+      }
+    });
+
+    // Mobile Drawer Backdrop Click
+    const drawerBackdrop = document.getElementById("sidebar-drawer-backdrop");
+    if (drawerBackdrop && !drawerBackdrop._bound) {
+      drawerBackdrop._bound = true;
+      drawerBackdrop.addEventListener("click", () => {
+        closeMobileSidebar();
+      });
+    }
+
+    if (!window._mobileEscBound) {
+      window._mobileEscBound = true;
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMobileSidebar();
+      });
+    }
 
     // Account Dropdown Toggle or Open Auth Modal
     const userTrigger = sidebarContainer.querySelector("#sidebar-user-trigger");

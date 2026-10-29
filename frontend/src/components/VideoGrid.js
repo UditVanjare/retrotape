@@ -181,7 +181,15 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
       communityId: activeCommId || "null",
     });
 
-    const videos = res.videos || [];
+    const rawVideos = res.videos || [];
+    // Strict client-side isolation: ensure no tapes from other communities leak into active shelf
+    const videos = activeCommId
+      ? rawVideos.filter((v) => {
+          const vCommId = (v.community?._id || v.community)?.toString() || null;
+          return vCommId === activeCommId.toString();
+        })
+      : rawVideos.filter((v) => !((v.community?._id || v.community)));
+
     totalPages = res.totalPages || 1;
     totalVideosCount = res.total !== undefined ? res.total : videos.length;
 

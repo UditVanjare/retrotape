@@ -48,6 +48,7 @@ function mountAppLayout() {
     <div class="app-layout">
       <div id="community-rail-slot" class="site-community-rail"></div>
       <aside id="sidebar-slot" class="site-sidebar"></aside>
+      <div id="sidebar-drawer-backdrop" class="sidebar-drawer-backdrop" aria-hidden="true"></div>
       <div class="main-column">
         <header id="topbar-slot" class="site-topbar"></header>
         <main id="app-main-content" class="main-content-slot"></main>

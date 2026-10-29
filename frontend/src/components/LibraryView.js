@@ -47,27 +47,35 @@ export async function renderLibraryView(container) {
     return;
   }
 
-  // Active state tracker
-  let currentTab = "history"; // "history" | "watchlater" | "liked"
-  let currentVideos = [];
-
-  const activeComm = store.getState().activeCommunity;
-  const activeCommId = store.getState().activeCommunityId?.toString() || null;
+  let showCommunityOnly = false;
 
   function filterByCommunity(videos) {
     if (!Array.isArray(videos)) return [];
-    if (activeCommId) {
+    if (showCommunityOnly && activeCommId) {
       return videos.filter((v) => {
         const vidCommId = (v.community?._id || v.community)?.toString();
         return vidCommId === activeCommId;
       });
-    } else {
-      // Community scope: filter videos for current active community
-      return videos.filter((v) => {
-        const vidCommId = (v.community?._id || v.community)?.toString();
-        return !vidCommId;
-      });
     }
+    return videos;
+  }
+
+  function renderScopeBarHtml() {
+    return `
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${showCommunityOnly && activeComm ? "var(--tape-orange)" : "#000"};"></span>
+        <span>SCOPE: <strong>${showCommunityOnly && activeComm ? escapeHtml(activeComm.name).toUpperCase() : "ALL COMMUNITY VAULTS"}</strong></span>
+      </div>
+      ${
+        activeComm
+          ? `
+        <button type="button" id="lib-toggle-scope-btn" style="background: ${showCommunityOnly ? "var(--tape-orange)" : "#fff"}; color: #000; border: 1.5px solid #000; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; cursor: pointer; box-shadow: 2px 2px 0px #000;">
+          ${showCommunityOnly ? `Showing: ${escapeHtml(activeComm.name)} (Click for All)` : `Filter to ${escapeHtml(activeComm.name)}`}
+        </button>
+      `
+          : `<span style="color: var(--text-muted); font-size: 0.72rem;">Showing all tapes across your account</span>`
+      }
+    `;
   }
 
   container.innerHTML = `
@@ -84,12 +92,8 @@ export async function renderLibraryView(container) {
       </div>
 
       <!-- Community Scope Bar -->
-      <div class="library-scope-bar" style="background: #f4f4f1; border: var(--border-thick); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 24px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${activeComm ? "var(--tape-orange)" : "#000"};"></span>
-          <span>CATALOG SCOPE: <strong>${activeComm ? escapeHtml(activeComm.name).toUpperCase() : "COMMUNITY VAULT"}</strong></span>
-        </div>
-        <span style="color: var(--text-muted); font-size: 0.72rem;">Showing only tapes uploaded to this community</span>
+      <div class="library-scope-bar" id="lib-scope-bar-el" style="background: #f4f4f1; border: var(--border-thick); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 24px;">
+        ${renderScopeBarHtml()}
       </div>
 
       <!-- Main Two-Column Layout -->
@@ -253,6 +257,13 @@ export async function renderLibraryView(container) {
 
                 <!-- Video Details -->
                 <div class="library-item-details">
+                  <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                    ${
+                      video.community?.name
+                        ? `<span style="font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; background: var(--tape-orange); color: #000; padding: 1px 6px; border: 1px solid #000;">${escapeHtml(video.community.name)}</span>`
+                        : ""
+                    }
+                  </div>
                   <h4 class="library-item-title" data-action="watch" data-video-id="${video._id}" title="${escapeHtml(video.title)}">
                     ${escapeHtml(video.title)}
                   </h4>
@@ -297,19 +308,19 @@ export async function renderLibraryView(container) {
     });
   }
 
-  // 1. Load Watch History (scoped to current community)
+  // 1. Load Watch History
   async function loadWatchHistory() {
     setActiveTab("history");
     tapeListArea.innerHTML = `<div style="padding: 60px; text-align: center;"><div class="pulse-dot" style="margin: 0 auto;"></div></div>`;
 
     try {
-      const history = await api.getWatchHistory(activeCommId || "null");
+      const history = await api.getWatchHistory(showCommunityOnly && activeCommId ? activeCommId : undefined);
       const filtered = filterByCommunity(history || []);
       renderVideosList(filtered, {
         tapeLabel: "WATCH HISTORY",
-        summarySubText: activeComm ? `tapes in ${activeComm.name} history` : "tapes in your watch history",
-        emptyTitle: activeComm ? `No Watch History in ${activeComm.name}` : "No Watch History",
-        emptyDesc: activeComm
+        summarySubText: showCommunityOnly && activeComm ? `tapes in ${activeComm.name} history` : "tapes in your watch history",
+        emptyTitle: showCommunityOnly && activeComm ? `No Watch History in ${activeComm.name}` : "No Watch History",
+        emptyDesc: showCommunityOnly && activeComm
           ? `Tapes you watch in ${escapeHtml(activeComm.name)} will automatically be catalogued here.`
           : "Tapes you watch on RetroTape will automatically be catalogued here for future playback.",
       });
@@ -318,7 +329,7 @@ export async function renderLibraryView(container) {
     }
   }
 
-  // 2. Load Watch Later (scoped to current community)
+  // 2. Load Watch Later
   async function loadWatchLater() {
     setActiveTab("watchlater");
     tapeListArea.innerHTML = `<div style="padding: 60px; text-align: center;"><div class="pulse-dot" style="margin: 0 auto;"></div></div>`;
@@ -331,9 +342,9 @@ export async function renderLibraryView(container) {
 
       renderVideosList(filtered, {
         tapeLabel: "WATCH LATER",
-        summarySubText: activeComm ? `tapes in ${activeComm.name} queue` : "tapes in your watch later queue",
-        emptyTitle: activeComm ? `Watch Later Queue Empty in ${activeComm.name}` : "Watch Later Queue is Empty",
-        emptyDesc: activeComm
+        summarySubText: showCommunityOnly && activeComm ? `tapes in ${activeComm.name} queue` : "tapes in your watch later queue",
+        emptyTitle: showCommunityOnly && activeComm ? `Watch Later Queue Empty in ${activeComm.name}` : "Watch Later Queue is Empty",
+        emptyDesc: showCommunityOnly && activeComm
           ? `Queue broadcasts from ${escapeHtml(activeComm.name)} to enjoy them later.`
           : "Queue interesting broadcasts while exploring so you can enjoy them when you have time.",
       });
@@ -342,19 +353,19 @@ export async function renderLibraryView(container) {
     }
   }
 
-  // 3. Load Liked Videos (scoped to current community)
+  // 3. Load Liked Videos
   async function loadLikedVideos() {
     setActiveTab("liked");
     tapeListArea.innerHTML = `<div style="padding: 60px; text-align: center;"><div class="pulse-dot" style="margin: 0 auto;"></div></div>`;
 
     try {
-      const liked = await api.getLikedVideos(activeCommId || "null");
+      const liked = await api.getLikedVideos(showCommunityOnly && activeCommId ? activeCommId : undefined);
       const filtered = filterByCommunity(liked || []);
       renderVideosList(filtered, {
         tapeLabel: "LIKED VIDEOS",
-        summarySubText: activeComm ? `liked tapes in ${activeComm.name}` : "tapes in your liked collection",
-        emptyTitle: activeComm ? `No Liked Videos in ${activeComm.name}` : "No Liked Videos",
-        emptyDesc: activeComm
+        summarySubText: showCommunityOnly && activeComm ? `liked tapes in ${activeComm.name}` : "tapes in your liked collection",
+        emptyTitle: showCommunityOnly && activeComm ? `No Liked Videos in ${activeComm.name}` : "No Liked Videos",
+        emptyDesc: showCommunityOnly && activeComm
           ? `Like tapes in ${escapeHtml(activeComm.name)} to save them into your vault collection.`
           : "Like your favorite streams to save them into your permanent vault collection.",
       });
@@ -443,6 +454,22 @@ export async function renderLibraryView(container) {
   tabHistory.addEventListener("click", loadWatchHistory);
   tabWatchLater.addEventListener("click", loadWatchLater);
   tabLiked.addEventListener("click", loadLikedVideos);
+
+  function updateScopeBar() {
+    const scopeBarEl = container.querySelector("#lib-scope-bar-el");
+    if (scopeBarEl) {
+      scopeBarEl.innerHTML = renderScopeBarHtml();
+      scopeBarEl.querySelector("#lib-toggle-scope-btn")?.addEventListener("click", () => {
+        showCommunityOnly = !showCommunityOnly;
+        updateScopeBar();
+        if (currentTab === "history") loadWatchHistory();
+        else if (currentTab === "watchlater") loadWatchLater();
+        else if (currentTab === "liked") loadLikedVideos();
+      });
+    }
+  }
+
+  updateScopeBar();
 
   // Initial load: History
   loadWatchHistory();

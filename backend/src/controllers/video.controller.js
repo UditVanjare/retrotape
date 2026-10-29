@@ -199,10 +199,13 @@ const getVideoById = asyncHandler(async (req, res) => {
     }
 
     const updates = [Video.updateOne({ _id: videoId }, { $inc: { views: 1 } })];
-    if (req.user?._id) {
+    if (req.user?._id && isValidObjectId(videoId)) {
+        const vidObjId = new mongoose.Types.ObjectId(videoId);
         updates.push(
-            User.updateOne({ _id: req.user._id }, { $pull: { watchHistory: videoId } })
-                .then(() => User.updateOne({ _id: req.user._id }, { $push: { watchHistory: videoId } }))
+            (async () => {
+                await User.updateOne({ _id: req.user._id }, { $pull: { watchHistory: vidObjId } });
+                await User.updateOne({ _id: req.user._id }, { $push: { watchHistory: vidObjId } });
+            })()
         );
     }
     await Promise.all(updates);

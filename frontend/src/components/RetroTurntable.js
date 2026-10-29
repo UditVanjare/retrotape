@@ -520,20 +520,45 @@ export function renderRetroTurntable(container, video, options = {}) {
   }
 
   // Attempt autoplay if requested
+  let autoplayTimer = null;
+  let isDestroyed = false;
+
   if (options.autoPlay !== false) {
-    setTimeout(() => {
+    autoplayTimer = setTimeout(() => {
+      if (isDestroyed) return;
       mediaEl.play().catch(() => {});
     }, 150);
   }
 
   // Clean Teardown
-  return function destroy() {
-    mediaEl.pause();
-    mediaEl.src = "";
+  function destroy() {
+    if (isDestroyed) return;
+    isDestroyed = true;
+
+    if (autoplayTimer) {
+      clearTimeout(autoplayTimer);
+      autoplayTimer = null;
+    }
+
+    try {
+      mediaEl.pause();
+      mediaEl.muted = true;
+      mediaEl.currentTime = 0;
+      mediaEl.removeAttribute("src");
+      mediaEl.load();
+    } catch (e) {}
+
     stopVisualizerLoop();
     if (idleTimeout) clearTimeout(idleTimeout);
     window.removeEventListener("keydown", keyHandler);
-  };
+    window.removeEventListener("media:stop-all", destroy);
+    window.removeEventListener("community:changed", destroy);
+  }
+
+  window.addEventListener("media:stop-all", destroy);
+  window.addEventListener("community:changed", destroy);
+
+  return destroy;
 }
 
 // Alias for backwards-compatibility

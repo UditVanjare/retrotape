@@ -206,95 +206,245 @@ img, video {
   padding: 4px;
 }
 
-/* Sidebar Active Scope / Community Context Indicator */
-.sidebar-context-badge {
-  padding: 12px 18px;
-  background: #f7f7f5;
+/* ==========================================================================
+   SIDEBAR COMMUNITY DRAWER / SWITCHER (Design Spec: State 1 & State 2)
+   ========================================================================== */
+
+.sidebar-comm-drawer-wrap {
+  display: none; /* Desktop default: hide sidebar community switcher since community rail is used */
+  padding: 14px 16px;
   border-bottom: var(--border-thick);
+  background-color: var(--bg-canvas);
+  position: relative;
+}
+
+.sidebar-comm-drawer-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.sidebar-comm-drawer-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: #FFFFFF;
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0px #000000;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.sidebar-comm-drawer-trigger:hover {
+  background-color: #FFFDF8;
+}
+
+.sidebar-comm-drawer-trigger:active {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0px #000000;
+}
+
+.comm-drawer-avatar {
+  width: 40px;
+  height: 40px;
+  border: 2px solid #000000;
+  background-color: #FFFFFF;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.comm-drawer-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.comm-drawer-avatar-initials {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #000000;
+  letter-spacing: -0.02em;
+}
+
+.comm-drawer-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
-.sidebar-context-badge.is-community {
-  background: #fff8f5;
-  border-left: 4px solid var(--tape-orange);
-}
-
-.sidebar-context-badge.is-global {
-  background: #fbfbfb;
-  border-left: 4px solid #000;
-}
-
-.context-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.context-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--tape-orange);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #000;
-}
-
-.context-dot.global-dot {
-  background: #000;
-}
-
-.context-type {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #555;
-  text-transform: uppercase;
-}
-
-.context-comm-name {
+.comm-drawer-name {
   font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: #000;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #000000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.2;
 }
 
-.context-comm-sub {
+.comm-drawer-meta {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--text-muted);
+  color: #555555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 3px;
 }
 
-.btn-join-comm-sidebar {
-  margin-top: 8px;
-  display: inline-flex;
+.comm-drawer-chevron {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  background: var(--tape-orange);
   color: #000000;
-  padding: 6px 10px;
-  border: 2px solid #000000;
-  cursor: pointer;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  box-shadow: 2px 2px 0px #000000;
-  transition: all 0.15s ease;
-  width: 100%;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-join-comm-sidebar:hover {
-  background: #000000;
-  color: #ffffff;
+.sidebar-comm-drawer-wrap.is-open .comm-drawer-chevron {
+  transform: rotate(180deg);
+}
+
+/* STATE 2: Expanded Dropdown List */
+.sidebar-comm-drawer-dropdown {
+  display: none;
+  margin-top: 10px;
+}
+
+.sidebar-comm-drawer-wrap.is-open .sidebar-comm-drawer-dropdown {
+  display: block;
+}
+
+.comm-drawer-list {
+  border: 2px solid #000000;
+  box-shadow: 3px 3px 0px #000000;
+  background-color: #FFFFFF;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+
+.comm-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px solid #000000;
+  background-color: #FFFFFF;
+  color: #000000;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.comm-drawer-item:last-child {
+  border-bottom: none;
+}
+
+.comm-drawer-item:hover {
+  background-color: #F8F6F0;
+}
+
+/* Active community in the switcher list (matching user mockup State 2) */
+.comm-drawer-item.active {
+  background-color: #111111;
+  color: #FFFFFF;
+}
+
+.comm-drawer-item.active .comm-drawer-avatar {
+  background-color: #FFFFFF;
+  color: #000000;
+  border-color: #FFFFFF;
+}
+
+.comm-drawer-item.active .comm-drawer-avatar-initials {
+  color: #000000;
+}
+
+.comm-drawer-item.active .comm-drawer-name {
+  color: #FFFFFF;
+}
+
+.comm-drawer-item.active .comm-drawer-meta {
+  color: #CCCCCC;
+}
+
+.comm-drawer-check {
+  margin-left: auto;
+  color: var(--tape-orange);
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* Action Buttons (+ Create, Discover) */
+.comm-drawer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.comm-drawer-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0px #000000;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+}
+
+.comm-drawer-action-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+.comm-drawer-action-btn.btn-create {
+  background-color: var(--tape-orange);
+  color: #000000;
+}
+
+.comm-drawer-action-btn.btn-create:hover {
+  background-color: #FF5522;
   transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px var(--tape-orange);
+  box-shadow: 3px 3px 0px #000000;
+}
+
+.comm-drawer-action-btn.btn-discover {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+.comm-drawer-action-btn.btn-discover:hover {
+  background-color: #F8F6F0;
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px #000000;
 }
 
 /* Nav Links List */
@@ -2686,19 +2836,59 @@ img, video {
    MOBILE RESPONSIVENESS & DRAWER
    ========================================================================== */
 
+/* Mobile Drawer Backdrop Default (Hidden on Desktop) */
+.sidebar-drawer-backdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   :root {
     --topbar-height: 72px;
+    --rail-width: 0px;
+  }
+
+  /* Completely remove the desktop community rail from mobile view so it cannot block anything */
+  .site-community-rail {
+    display: none !important;
+  }
+
+  /* Show community switcher drawer in sidebar ONLY on mobile screens */
+  .sidebar-comm-drawer-wrap {
+    display: block !important;
+  }
+
+  /* Backdrop for mobile drawer */
+  .sidebar-drawer-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 85;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  body.drawer-backdrop-active .sidebar-drawer-backdrop {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .site-sidebar {
     position: fixed;
     top: 0;
-    left: -280px;
+    left: -300px;
     bottom: 0;
-    width: 270px;
+    width: 290px;
+    max-width: 86vw;
     transition: left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 8px 0px 0px rgba(0, 0, 0, 0.3);
+    box-shadow: 8px 0px 0px rgba(0, 0, 0, 0.4);
+    z-index: 90;
   }
 
   .site-sidebar.mobile-drawer-open {
@@ -2706,7 +2896,7 @@ img, video {
   }
 
   .main-column {
-    margin-left: 0;
+    margin-left: 0 !important;
     padding-top: 72px;
   }
 
@@ -2716,22 +2906,43 @@ img, video {
 
   .mobile-menu-burger {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: var(--border-thick);
+    background-color: #FFFFFF;
+    box-shadow: 2px 2px 0px #000;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .mobile-menu-burger:hover {
+    background-color: var(--tape-orange);
+  }
+
+  .mobile-menu-burger:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #000;
   }
 
   .site-topbar {
-    left: 0;
+    left: 0 !important;
     right: 0;
     height: 72px;
-    padding: 14px 20px;
+    padding: 14px 16px;
     align-items: center;
+    gap: 12px;
+    z-index: 50;
   }
 
   .main-content-slot {
-    padding: 20px 20px 48px;
+    padding: 16px 16px 48px;
   }
 
   .site-footer {
-    margin-left: 0;
+    margin-left: 0 !important;
     padding: 14px 20px;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -6718,6 +6929,14 @@ img, video {
 .rail-item-wrapper:hover .rail-tooltip {
   opacity: 1;
   visibility: visible;
+}
+
+@media (max-width: 900px) {
+  .site-community-rail {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
 
 /* Sidebar Admin Controls Section */

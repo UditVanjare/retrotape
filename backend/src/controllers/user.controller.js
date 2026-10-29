@@ -187,31 +187,34 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
 
 const getWatchHistory = asyncHandler(async (req, res) => {
     const { communityId } = req.query;
-    const videoPipeline = [
-        { $lookup: { from: "users", localField: "owner", foreignField: "_id", as: "owner", pipeline: [
-            { $project: { fullName: 1, username: 1, avatar: 1 } },
-        ] } },
-        { $addFields: { owner: { $first: "$owner" } } },
-        { $lookup: { from: "communities", localField: "community", foreignField: "_id", as: "community", pipeline: [
-            { $project: { name: 1, avatar: 1, isPrivate: 1 } },
-        ] } },
-        { $addFields: { community: { $first: "$community" } } },
-    ];
+    const user = await User.findById(req.user._id).select("watchHistory");
+    const historyIds = user?.watchHistory || [];
 
-    if (communityId && isValidObjectId(communityId)) {
-        videoPipeline.unshift({ $match: { community: new mongoose.Types.ObjectId(communityId) } });
-    } else if (communityId === "null" || communityId === "central") {
-        videoPipeline.unshift({ $match: { $or: [{ community: null }, { community: { $exists: false } }] } });
+    if (!historyIds.length) {
+        return res.status(200).json(new ApiResponse(200, [], "Watch history fetched successfully"));
     }
 
-    const user = await User.aggregate([
-        { $match: { _id: new mongoose.Types.ObjectId(req.user._id) } },
-        { $lookup: {
-            from: "videos", localField: "watchHistory", foreignField: "_id", as: "watchHistory",
-            pipeline: videoPipeline,
-        } },
-    ]);
-    return res.status(200).json(new ApiResponse(200, user[0]?.watchHistory || [], "Watch history fetched successfully"));
+    // Reverse to present most recently watched tapes first
+    const reversedIds = [...historyIds].reverse();
+
+    const filter = { _id: { $in: reversedIds } };
+    if (communityId && isValidObjectId(communityId)) {
+        filter.community = communityId;
+    } else if (communityId === "null" || communityId === "central") {
+        filter.$or = [{ community: null }, { community: { $exists: false } }];
+    }
+
+    const videos = await Video.find(filter)
+        .populate("owner", "fullName username avatar")
+        .populate("community", "name avatar isPrivate")
+        .lean();
+
+    const videoMap = new Map(videos.map((v) => [v._id.toString(), v]));
+    const sortedHistory = reversedIds
+        .map((id) => videoMap.get(id.toString()))
+        .filter(Boolean);
+
+    return res.status(200).json(new ApiResponse(200, sortedHistory, "Watch history fetched successfully"));
 });
 
 const clearWatchHistory = asyncHandler(async (req, res) => {

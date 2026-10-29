@@ -1,10 +1,12 @@
 import { api } from "../api/client.js";
 import { store } from "../state/store.js";
-import { formatDuration, formatViews, formatTimeAgo, getAvatarUrl, getThumbnailUrl, getPlaylistCoverUrl } from "../utils/formatters.js";
+import { formatDuration, formatViews, formatTimeAgo, getAvatarUrl, getThumbnailUrl, getPlaylistCoverUrl, getInitials } from "../utils/formatters.js";
 import { showToast } from "../utils/toast.js";
 import { renderRetroTurntable } from "./RetroTurntable.js";
 import { renderPlayerLoader } from "./PlayerLoader.js";
 import { updateVideoSeo } from "../utils/seo.js";
+
+let watchRenderCounter = 0;
 
 export async function renderWatchView(container, videoId) {
   if (!videoId) {
@@ -70,20 +72,35 @@ export async function renderWatchView(container, videoId) {
     state: "loading",
   });
 
+  const thisRenderId = ++watchRenderCounter;
   const initialCommId = store.getState().activeCommunityId;
+
   const teardownPlayer = () => {
     if (turntableTeardown) {
-      turntableTeardown();
+      try {
+        turntableTeardown();
+      } catch (err) {}
       turntableTeardown = null;
     }
-    const mediaEls = playerWrapper?.querySelectorAll("audio, video") || [];
+    const mediaEls = (playerWrapper ? Array.from(playerWrapper.querySelectorAll("audio, video")) : []).concat(
+      Array.from(document.querySelectorAll("audio, video"))
+    );
     mediaEls.forEach((el) => {
       try {
         el.pause();
-        el.src = "";
+        el.muted = true;
+        el.currentTime = 0;
+        el.removeAttribute("src");
+        el.load();
       } catch (err) {}
     });
   };
+
+  const onMediaStop = () => {
+    teardownPlayer();
+  };
+  window.addEventListener("media:stop-all", onMediaStop);
+  window.addEventListener("community:changed", onMediaStop);
 
   backBtn?.addEventListener("click", () => {
     teardownPlayer();
@@ -94,6 +111,8 @@ export async function renderWatchView(container, videoId) {
   const unsubView = store.subscribe((st) => {
     if (st.activeView !== "watch" || st.activeVideoId !== videoId || st.activeCommunityId !== initialCommId) {
       teardownPlayer();
+      window.removeEventListener("media:stop-all", onMediaStop);
+      window.removeEventListener("community:changed", onMediaStop);
       unsubView();
     }
   });
@@ -108,6 +127,18 @@ export async function renderWatchView(container, videoId) {
   try {
     // Fetch video details (also triggers view count increment and watch history on backend)
     const video = await api.getVideoById(videoId);
+
+    // Abort if user switched community or navigated away while fetching metadata
+    if (
+      thisRenderId !== watchRenderCounter ||
+      store.getState().activeView !== "watch" ||
+      store.getState().activeVideoId !== videoId ||
+      store.getState().activeCommunityId !== initialCommId
+    ) {
+      teardownPlayer();
+      return;
+    }
+
     currentVideo = video;
     updateVideoSeo(video);
 
@@ -482,8 +513,9 @@ export async function renderWatchView(container, videoId) {
     // Render Comments Section
     renderCommentsSection(commentsContainer, videoId);
 
-    // Fetch Up Next Videos
-    loadUpNextVideos(upNextContainer, videoId);
+    // Fetch Up Next Videos (strictly scoped to the active/video community vault)
+    const targetCommId = videoCommId || activeCommId || null;
+    loadUpNextVideos(upNextContainer, videoId, targetCommId);
 
   } catch (error) {
     console.error("Watch video error:", error);
@@ -729,14 +761,31 @@ async function renderCommentsSection(container, videoId) {
   loadComments();
 }
 
-// Up Next / Related Videos
-async function loadUpNextVideos(container, currentVideoId) {
+// Up Next / Related Videos (strictly scoped to active/video community vault)
+async function loadUpNextVideos(container, currentVideoId, communityId) {
   try {
-    const res = await api.getAllVideos({ page: 1, limit: 12, sortBy: "views" });
-    const videos = (res.videos || []).filter((v) => v._id !== currentVideoId);
+    const activeCommId = store.getState().activeCommunityId?.toString() || null;
+    const targetCommId = communityId ? communityId.toString() : activeCommId;
+
+    const res = await api.getAllVideos({
+      page: 1,
+      limit: 12,
+      sortBy: "views",
+      communityId: targetCommId || "null",
+    });
+
+    // Defense-in-depth: exclude current playing video AND ensure strict community match
+    const videos = (res?.videos || []).filter((v) => {
+      if (v._id === currentVideoId) return false;
+      const vCommId = (v.community?._id || v.community)?.toString() || null;
+      if (targetCommId) {
+        return vCommId === targetCommId;
+      }
+      return !vCommId;
+    });
 
     if (videos.length === 0) {
-      container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-mono);">No other videos in archive</p>`;
+      container.innerHTML = `<div style="padding: 16px 8px; color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-mono); line-height: 1.5;">No other tapes in this community vault</div>`;
       return;
     }
 

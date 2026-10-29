@@ -16,20 +16,6 @@ export function renderCommunityRail(container) {
   container.setAttribute("aria-label", "Community Switcher");
 
   container.innerHTML = `
-    <!-- Top: RetroTape Home / Logo -->
-    <div class="rail-item-wrapper ${!activeCommId ? "active" : ""}" id="rail-btn-brand-home" title="RetroTape Home">
-      <div class="rail-pill-indicator"></div>
-      <button type="button" class="rail-btn rail-btn-global" aria-label="RetroTape Home">
-        <svg width="22" height="22" viewBox="0 0 100 100">
-          <rect width="100" height="100" rx="14" fill="#FF3E00"/>
-          <polygon points="36,25 76,50 36,75" fill="#000000"/>
-        </svg>
-      </button>
-      <div class="rail-tooltip">RetroTape Home</div>
-    </div>
-
-    <div class="rail-divider"></div>
-
     <!-- Joined Communities List -->
     <div class="rail-list-scroll">
       ${userComms
@@ -86,10 +72,6 @@ export function renderCommunityRail(container) {
     </div>
   `;
 
-  // Click on Brand Home
-  container.querySelector("#rail-btn-brand-home")?.addEventListener("click", () => {
-    store.setView("home");
-  });
 
   // Click on Specific Community
   container.querySelectorAll("[data-comm-id]").forEach((el) => {
@@ -97,8 +79,7 @@ export function renderCommunityRail(container) {
       const commId = el.getAttribute("data-comm-id");
       const targetComm = userComms.find((c) => c._id === commId);
       if (targetComm) {
-        store.setActiveCommunity(targetComm);
-        store.setView("home");
+        store.setActiveCommunity(targetComm, "home");
       }
     });
   });

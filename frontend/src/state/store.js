@@ -84,10 +84,34 @@ class Store {
     this.notify();
   }
 
-  setActiveCommunity(community) {
+  setActiveCommunity(community, targetView = null) {
+    // 1. Force stop all active media playback across the page
+    try {
+      window.dispatchEvent(new CustomEvent("media:stop-all"));
+      document.querySelectorAll("audio, video").forEach((el) => {
+        try {
+          el.pause();
+          el.muted = true;
+          el.currentTime = 0;
+          el.removeAttribute("src");
+          el.load();
+        } catch (e) {}
+      });
+    } catch (e) {}
+
     this.state.activeCommunity = community;
     this.state.activeCommunityId = community?._id || null;
     this.state.activeTag = "all";
+
+    // 2. If user was watching a tape or targetView is specified, atomically reset to home
+    if (this.state.activeView === "watch" || targetView) {
+      this.state.activeVideoId = null;
+      this.state.activeView = targetView || "home";
+      if (this.router) {
+        this.router.syncUrlFromState(this.state);
+      }
+    }
+
     if (community) {
       localStorage.setItem("activeCommunity", JSON.stringify(community));
       localStorage.setItem("activeCommunityId", community._id);
@@ -141,6 +165,24 @@ class Store {
 
   setView(view, params = {}, options = {}) {
     const { updateUrl = true } = options;
+
+    // If navigating away from watch view, force-stop all audio and video playback
+    if (this.state.activeView === "watch" && view !== "watch") {
+      this.state.activeVideoId = null;
+      try {
+        window.dispatchEvent(new CustomEvent("media:stop-all"));
+        document.querySelectorAll("audio, video").forEach((el) => {
+          try {
+            el.pause();
+            el.muted = true;
+            el.currentTime = 0;
+            el.removeAttribute("src");
+            el.load();
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
     this.state.activeView = view;
     if (params.videoId !== undefined) this.state.activeVideoId = params.videoId;
     if (params.username !== undefined) this.state.activeChannelUsername = params.username;
