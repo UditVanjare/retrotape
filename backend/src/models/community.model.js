@@ -63,6 +63,31 @@ const communitySchema = new Schema(
             unique: true,
             default: () => crypto.randomBytes(6).toString("hex"),
         },
+        tagBarConfig: {
+            mode: {
+                type: String,
+                enum: ["hybrid", "curated", "auto"],
+                default: "hybrid",
+            },
+            maxTags: {
+                type: Number,
+                default: 10,
+                min: 1,
+                max: 50,
+            },
+            customTags: {
+                type: [String],
+                default: [],
+            },
+            showAudioFilter: {
+                type: Boolean,
+                default: true,
+            },
+            showPostsFilter: {
+                type: Boolean,
+                default: true,
+            },
+        },
     },
     { timestamps: true }
 );

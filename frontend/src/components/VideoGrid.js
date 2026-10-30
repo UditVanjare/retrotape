@@ -30,10 +30,14 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
       ${
         showFilters
           ? `
-        <!-- Filter Tabs & Sort Row -->
+        <!-- Filter Tabs & Sort Row (Single-line horizontally scrollable tag bar) -->
         <div class="archive-filter-row">
-          <div class="filter-chips-bar" id="popular-tags-bar">
-            <button class="filter-chip-btn active" data-tag="all">All</button>
+          <div class="filter-chips-scroll-wrap">
+            <button class="chips-scroll-btn chips-scroll-left" id="chips-scroll-prev" type="button" aria-label="Scroll tags left">‹</button>
+            <div class="filter-chips-bar" id="popular-tags-bar">
+              <button class="filter-chip-btn active" data-tag="all">All</button>
+            </div>
+            <button class="chips-scroll-btn chips-scroll-right" id="chips-scroll-next" type="button" aria-label="Scroll tags right">›</button>
           </div>
 
           <div class="sort-controls-wrap">
@@ -82,15 +86,35 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
   const gridEl = container.querySelector("#video-cards-grid");
   const paginationEl = container.querySelector("#pagination-controls");
   const tagsBar = container.querySelector("#popular-tags-bar");
+  const scrollPrevBtn = container.querySelector("#chips-scroll-prev");
+  const scrollNextBtn = container.querySelector("#chips-scroll-next");
 
-  // Load and sync popular tags from backend (strictly scoped to active community & only tags in use)
+  const updateTagScrollButtons = () => {
+    if (!tagsBar || !scrollPrevBtn || !scrollNextBtn) return;
+    const hasOverflow = tagsBar.scrollWidth > tagsBar.clientWidth + 4;
+    scrollPrevBtn.style.display = hasOverflow && tagsBar.scrollLeft > 10 ? "flex" : "none";
+    scrollNextBtn.style.display = hasOverflow && tagsBar.scrollLeft < tagsBar.scrollWidth - tagsBar.clientWidth - 10 ? "flex" : "none";
+  };
+
+  if (scrollPrevBtn && scrollNextBtn && tagsBar) {
+    scrollPrevBtn.addEventListener("click", () => {
+      tagsBar.scrollBy({ left: -220, behavior: "smooth" });
+    });
+    scrollNextBtn.addEventListener("click", () => {
+      tagsBar.scrollBy({ left: 220, behavior: "smooth" });
+    });
+    tagsBar.addEventListener("scroll", updateTagScrollButtons, { passive: true });
+    window.addEventListener("resize", updateTagScrollButtons, { passive: true });
+  }
+
+  // Load and sync popular tags from backend (strictly scoped to active community & configured limits)
   async function loadPopularTags() {
     if (!tagsBar) return;
     try {
       const activeCommId = store.getState().activeCommunityId;
       const res = await api.getPopularTags(activeCommId || "null");
       const tags = (Array.isArray(res) ? res : res?.tags || []).filter(
-        (item) => item && typeof item.tag === "string" && item.tag.trim().length > 0 && item.count > 0
+        (item) => item && typeof item.tag === "string" && item.tag.trim().length > 0
       );
       const hasAudio = !Array.isArray(res) && Boolean(res?.hasAudio);
       const hasPosts = !Array.isArray(res) && Boolean(res?.hasPosts);
@@ -128,6 +152,7 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
       });
 
       tagsBar.innerHTML = html;
+      setTimeout(updateTagScrollButtons, 50);
 
       // Attach click handlers
       tagsBar.querySelectorAll(".filter-chip-btn").forEach((chip) => {
@@ -315,12 +340,15 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
               </div>
             </div>
 
-            <!-- Tape Media / Thumbnail Area with Diagonal Stripes & Orange Play/View Square -->
+            <!-- Tape Media / Thumbnail Area with Diagonal Stripes & Full Uncropped Photo Display -->
             <div class="tape-card-media">
               <div class="tape-stripes-bg"></div>
               ${
                 video.thumbnail
-                  ? `<img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)} - ${isSong ? "Audio Track" : isPost ? "Image Post" : "Analog Video Tape"} on RetroTape" class="tape-thumb-image" loading="lazy" />`
+                  ? `
+                <div class="tape-thumb-backdrop" style="background-image: url('${getThumbnailUrl(video.thumbnail)}');"></div>
+                <img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)} - ${isSong ? "Audio Track" : isPost ? "Image Post" : "Analog Video Tape"} on RetroTape" class="tape-thumb-image" loading="lazy" />
+              `
                   : ""
               }
               <div class="tape-play-square ${isPost ? "tape-post-square" : ""}" title="${isPost ? "View Post" : isSong ? "Play Audio Track" : "Play Tape"}">

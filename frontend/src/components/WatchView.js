@@ -26,7 +26,7 @@ export async function renderWatchView(container, videoId) {
         <!-- Main Video & Metadata Column -->
         <div>
           <!-- Video Player Frame -->
-          <div class="player-wrapper" style="position: relative; min-height: 380px; background: #0e0e10;">
+          <div class="player-wrapper" id="player-wrapper">
             <!-- Player Loader renders immediately here -->
           </div>
 
@@ -210,6 +210,8 @@ export async function renderWatchView(container, videoId) {
     function mountActivePlayer(mode) {
       teardownPlayer();
       if (isPost) {
+        playerWrapper.classList.add("is-post-mode");
+        playerWrapper.classList.remove("is-portrait-player", "is-landscape-player");
         const postImgSrc = video.thumbnail || video.videoFile;
         playerWrapper.innerHTML = `
           <div class="retro-image-post-viewer">
@@ -225,13 +227,40 @@ export async function renderWatchView(container, videoId) {
                 </a>
               </div>
             </div>
-            <div class="retro-post-img-container">
-              <img src="${postImgSrc}" alt="${escapeHtml(video.title)}" class="retro-post-main-img" />
+            <div class="retro-post-img-container" id="retro-post-img-container">
+              <div class="retro-post-blur-bg" style="background-image: url('${postImgSrc}');"></div>
+              <img src="${postImgSrc}" alt="${escapeHtml(video.title)}" class="retro-post-main-img" id="retro-post-main-img" />
             </div>
           </div>
         `;
+
+        const imgEl = playerWrapper.querySelector("#retro-post-main-img");
+        const containerEl = playerWrapper.querySelector("#retro-post-img-container");
+        if (imgEl && containerEl) {
+          const syncImageOrientation = () => {
+            const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth;
+            if (isPortrait) {
+              containerEl.classList.add("is-portrait");
+              containerEl.classList.remove("is-landscape");
+              playerWrapper.classList.add("is-portrait-post");
+              playerWrapper.classList.remove("is-landscape-post");
+            } else {
+              containerEl.classList.add("is-landscape");
+              containerEl.classList.remove("is-portrait");
+              playerWrapper.classList.add("is-landscape-post");
+              playerWrapper.classList.remove("is-portrait-post");
+            }
+          };
+          if (imgEl.complete && imgEl.naturalWidth > 0) {
+            syncImageOrientation();
+          } else {
+            imgEl.addEventListener("load", syncImageOrientation);
+          }
+        }
         return;
       }
+
+      playerWrapper.classList.remove("is-post-mode", "is-portrait-post", "is-landscape-post");
 
       currentMode = mode;
       turntableTeardown = renderRetroTurntable(playerWrapper, video, {

@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import { Comment } from "../models/comment.model.js";
 import { Like } from "../models/like.model.js";
 import { Playlist } from "../models/playlist.model.js";
+import { Community } from "../models/community.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -286,13 +287,25 @@ const getPopularTags = asyncHandler(async (req, res) => {
     const { communityId } = req.query;
     const match = { isPublished: true, tags: { $exists: true, $ne: [] } };
 
+    let communityDoc = null;
     if (communityId && isValidObjectId(communityId)) {
         match.community = new mongoose.Types.ObjectId(communityId);
+        communityDoc = await Community.findById(communityId).select("tagBarConfig").lean();
     } else if (communityId !== "all") {
         match.community = null;
     }
 
-    const [popularTags, hasAudio, hasPosts] = await Promise.all([
+    const tagConfig = communityDoc?.tagBarConfig || {
+        mode: "hybrid",
+        maxTags: 10,
+        customTags: [],
+        showAudioFilter: true,
+        showPostsFilter: true,
+    };
+
+    const maxLimit = Math.max(1, Math.min(50, Number(tagConfig.maxTags) || 10));
+
+    const [popularTagsAgg, hasAudioRaw, hasPostsRaw] = await Promise.all([
         Video.aggregate([
             { $match: match },
             { $unwind: "$tags" },
@@ -301,7 +314,7 @@ const getPopularTags = asyncHandler(async (req, res) => {
             { $group: { _id: { $toLower: "$tag" }, count: { $sum: 1 } } },
             { $match: { count: { $gt: 0 } } },
             { $sort: { count: -1 } },
-            { $limit: 20 },
+            { $limit: 30 },
             { $project: { _id: 0, tag: "$_id", count: 1 } },
         ]),
         Video.exists({
@@ -324,10 +337,38 @@ const getPopularTags = asyncHandler(async (req, res) => {
         }),
     ]);
 
+    let finalTags = [];
+    const mode = tagConfig.mode || "hybrid";
+    const customTags = (Array.isArray(tagConfig.customTags) ? tagConfig.customTags : [])
+        .map((t) => String(t).replace(/^[#/]+/, "").trim().toLowerCase())
+        .filter(Boolean);
+
+    if (mode === "curated") {
+        finalTags = customTags.map((t) => {
+            const found = popularTagsAgg.find((p) => p.tag === t);
+            return { tag: t, count: found ? found.count : 1 };
+        }).slice(0, maxLimit);
+    } else if (mode === "auto") {
+        finalTags = popularTagsAgg.slice(0, maxLimit);
+    } else {
+        // "hybrid": curated tags first, then popular tags
+        const curatedList = customTags.map((t) => {
+            const found = popularTagsAgg.find((p) => p.tag === t);
+            return { tag: t, count: found ? found.count : 1 };
+        });
+        const curatedSet = new Set(customTags);
+        const remaining = popularTagsAgg.filter((p) => !curatedSet.has(p.tag));
+        finalTags = [...curatedList, ...remaining].slice(0, maxLimit);
+    }
+
+    const hasAudio = tagConfig.showAudioFilter !== false && Boolean(hasAudioRaw);
+    const hasPosts = tagConfig.showPostsFilter !== false && Boolean(hasPostsRaw);
+
     return res.status(200).json(new ApiResponse(200, {
-        tags: popularTags,
-        hasAudio: Boolean(hasAudio),
-        hasPosts: Boolean(hasPosts),
+        tags: finalTags,
+        hasAudio,
+        hasPosts,
+        tagBarConfig: tagConfig,
     }, "Popular tags fetched successfully"));
 });
 

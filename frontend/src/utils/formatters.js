@@ -82,11 +82,11 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
-// Generate fallback thumbnail with Cloudinary auto-compression
+// Generate fallback thumbnail with Cloudinary auto-compression (preserves full uncropped image ratio)
 export function getThumbnailUrl(url) {
   if (url && typeof url === "string" && url.trim().length > 0) {
     if (url.includes("cloudinary.com") && !url.includes("f_auto")) {
-      return url.replace("/upload/", "/upload/f_auto,q_auto,w_640,c_fill/");
+      return url.replace("/upload/", "/upload/f_auto,q_auto,w_800,c_limit/");
     }
     return url;
   }

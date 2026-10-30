@@ -56,13 +56,20 @@ class ApiClient {
     }
 
     // Don't set Content-Type for FormData (browser sets boundary automatically)
-    if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
-      headers["Content-Type"] = "application/json";
+    let body = options.body;
+    if (!(body instanceof FormData)) {
+      if (!headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      if (body && typeof body === "object") {
+        body = JSON.stringify(body);
+      }
     }
 
     try {
       const response = await fetch(url, {
         ...options,
+        body,
         headers,
         credentials: "include", // send cookies if present
       });
@@ -504,6 +511,13 @@ class ApiClient {
     return (await this.request(`/communities/${communityId}`, {
       method: "PATCH",
       body: formData,
+    })).data;
+  }
+
+  async updateCommunityTagBar(communityId, tagBarConfig) {
+    return (await this.request(`/communities/${communityId}`, {
+      method: "PATCH",
+      body: { tagBarConfig },
     })).data;
   }
 

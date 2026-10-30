@@ -49,6 +49,7 @@ export function renderRetroTurntable(container, video, options = {}) {
           : `
         <!-- Video Stream Media Stage -->
         <div class="custom-video-stage" id="player-stage-trigger" title="Click anywhere to Play / Pause">
+          ${video.thumbnail ? `<div class="custom-video-blur-backdrop" style="background-image: url('${video.thumbnail}');"></div>` : ""}
           <video 
             id="main-media-element" 
             class="custom-video-element"
@@ -241,6 +242,35 @@ export function renderRetroTurntable(container, video, options = {}) {
   let isSeeking = false;
   let animFrameId = null;
   let idleTimeout = null;
+
+  const playerWrapper = container.closest(".player-wrapper") || container;
+
+  if (isAudioMode) {
+    playerWrapper.classList.remove("is-portrait-player");
+    playerWrapper.classList.add("is-landscape-player");
+  } else if (mediaEl && mediaEl.tagName === "VIDEO") {
+    const handleVideoDimensions = () => {
+      if (mediaEl.videoWidth && mediaEl.videoHeight) {
+        const isPortrait = mediaEl.videoHeight > mediaEl.videoWidth;
+        if (isPortrait) {
+          playerWrapper.classList.add("is-portrait-player");
+          playerWrapper.classList.remove("is-landscape-player");
+          playerEl?.classList.add("is-portrait-video");
+          playerEl?.classList.remove("is-landscape-video");
+        } else {
+          playerWrapper.classList.add("is-landscape-player");
+          playerWrapper.classList.remove("is-portrait-player");
+          playerEl?.classList.add("is-landscape-video");
+          playerEl?.classList.remove("is-portrait-video");
+        }
+      }
+    };
+    if (mediaEl.readyState >= 1) {
+      handleVideoDimensions();
+    } else {
+      mediaEl.addEventListener("loadedmetadata", handleVideoDimensions);
+    }
+  }
 
   // Restore initial playback time if switching between modes
   if (options.initialTime && options.initialTime > 0) {

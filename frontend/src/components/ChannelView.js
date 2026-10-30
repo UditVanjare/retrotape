@@ -255,11 +255,14 @@ export async function renderChannelView(container, username) {
               </div>
             </div>
 
-            <!-- Thumbnail with center orange play badge -->
+            <!-- Thumbnail with center orange play badge & full uncropped view -->
             <div class="channel-tape-thumb" data-play-video="${video._id}">
               ${
                 video.thumbnail
-                  ? `<img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)}" />`
+                  ? `
+                <div class="channel-thumb-backdrop" style="background-image: url('${getThumbnailUrl(video.thumbnail)}');"></div>
+                <img src="${getThumbnailUrl(video.thumbnail)}" alt="${escapeHtml(video.title)}" class="channel-thumb-main" />
+              `
                   : `<div style="width: 100%; height: 100%;"></div>`
               }
               <div class="channel-tape-play-btn" title="Play Tape">

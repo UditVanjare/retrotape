@@ -329,11 +329,49 @@ const updateCommunity = asyncHandler(async (req, res) => {
         throw new ApiError(403, "Only community admins can update community settings");
     }
 
-    const { name, description, isPrivate } = req.body;
+    const { name, description, isPrivate, tagBarConfig } = req.body;
     if (name?.trim()) community.name = name.trim();
     if (typeof description === "string") community.description = description.trim();
     if (isPrivate !== undefined) {
         community.isPrivate = isPrivate === "true" || isPrivate === true;
+    }
+
+    if (tagBarConfig !== undefined) {
+        let parsedConfig = tagBarConfig;
+        if (typeof parsedConfig === "string") {
+            try {
+                parsedConfig = JSON.parse(parsedConfig);
+            } catch (e) {
+                parsedConfig = null;
+            }
+        }
+        if (parsedConfig && typeof parsedConfig === "object") {
+            if (!community.tagBarConfig) community.tagBarConfig = {};
+            if (["hybrid", "curated", "auto"].includes(parsedConfig.mode)) {
+                community.tagBarConfig.mode = parsedConfig.mode;
+            }
+            if (parsedConfig.maxTags !== undefined) {
+                const num = Number.parseInt(parsedConfig.maxTags, 10);
+                if (!Number.isNaN(num) && num >= 1 && num <= 50) {
+                    community.tagBarConfig.maxTags = num;
+                }
+            }
+            if (Array.isArray(parsedConfig.customTags)) {
+                community.tagBarConfig.customTags = [
+                    ...new Set(
+                        parsedConfig.customTags
+                            .map((t) => String(t).replace(/^[#/]+/, "").trim().toLowerCase())
+                            .filter((t) => t.length > 0 && t.length <= 40)
+                    ),
+                ];
+            }
+            if (parsedConfig.showAudioFilter !== undefined) {
+                community.tagBarConfig.showAudioFilter = parsedConfig.showAudioFilter === true || parsedConfig.showAudioFilter === "true";
+            }
+            if (parsedConfig.showPostsFilter !== undefined) {
+                community.tagBarConfig.showPostsFilter = parsedConfig.showPostsFilter === true || parsedConfig.showPostsFilter === "true";
+            }
+        }
     }
 
     if (req.file?.path) {
