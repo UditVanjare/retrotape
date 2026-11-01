@@ -82,6 +82,13 @@ const getAllVideos = asyncHandler(async (req, res) => {
         Video.countDocuments(filter),
     ]);
 
+    // Normalize mediaType if any video was previously misclassified as audio
+    videos.forEach((v) => {
+        if (v.mediaType === "audio" && /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)($|\?)/i.test(v.videoFile || "")) {
+            v.mediaType = "video";
+        }
+    });
+
     return res.status(200).json(new ApiResponse(200, {
         videos,
         page,
@@ -143,18 +150,28 @@ const publishAVideo = asyncHandler(async (req, res) => {
         return res.status(201).json(new ApiResponse(201, post, "Post published successfully"));
     }
 
-    const mediaFile = req.files?.audioFile?.[0] || req.files?.videoFile?.[0];
+    // Select media file based on requested type: if audio was requested, check audioFile first; otherwise videoFile first
+    const mediaFile = requestedType === "audio" || requestedType === "song"
+        ? (req.files?.audioFile?.[0] || req.files?.videoFile?.[0])
+        : (req.files?.videoFile?.[0] || req.files?.audioFile?.[0]);
     const mediaLocalPath = mediaFile?.path;
     const thumbnailLocalPath = req.files?.thumbnail?.[0]?.path;
 
     if (!mediaLocalPath || !thumbnailLocalPath) throw new ApiError(400, "Both media file (video or song) and thumbnail are required");
 
-    const isAudio =
-        requestedType === "audio" ||
-        requestedType === "song" ||
-        mediaFile?.fieldname === "audioFile" ||
-        mediaFile?.mimetype?.startsWith("audio/") ||
-        /\.(mp3|wav|aac|ogg|flac|m4a|wma|opus)$/i.test(mediaFile?.originalname || "");
+    const originalName = mediaFile?.originalname || "";
+    const mimeType = mediaFile?.mimetype || "";
+    const isVideoExtension = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(originalName);
+    const isAudioExtension = /\.(mp3|wav|aac|ogg|flac|m4a|wma|opus|weba)$/i.test(originalName);
+
+    let isAudio = false;
+    if (requestedType === "video" || isVideoExtension || mimeType.startsWith("video/")) {
+        isAudio = false;
+    } else if (requestedType === "audio" || requestedType === "song" || isAudioExtension || mimeType.startsWith("audio/")) {
+        isAudio = true;
+    } else {
+        isAudio = mediaFile?.fieldname === "audioFile";
+    }
     const mediaType = isAudio ? "audio" : "video";
 
     const [uploadedMedia, uploadedThumbnail] = await Promise.all([
@@ -211,6 +228,13 @@ const getVideoById = asyncHandler(async (req, res) => {
     }
     await Promise.all(updates);
     const data = video.toObject();
+    // Auto-heal mediaType if video was mistakenly saved as audio
+    const fileUrl = (data.videoFile || "").toLowerCase();
+    const isVideoFile = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)($|\?)/i.test(fileUrl);
+    if (data.mediaType === "audio" && isVideoFile) {
+        data.mediaType = "video";
+        Video.updateOne({ _id: video._id }, { $set: { mediaType: "video" } }).catch(() => undefined);
+    }
     data.views += 1;
     return res.status(200).json(new ApiResponse(200, data, "Video fetched successfully"));
 });

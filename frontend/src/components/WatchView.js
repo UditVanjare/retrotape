@@ -200,9 +200,10 @@ export async function renderWatchView(container, videoId) {
 
     // Strictly classify post vs audio vs video
     const fileExt = (video.videoFile || "").split("?")[0].toLowerCase();
+    const isVideoFile = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(fileExt);
     const isAudioFile = /\.(mp3|wav|ogg|flac|m4a|aac|wma|opus|weba)$/i.test(fileExt);
     const isPost = video.mediaType === "post" || (!video.mediaType && /\.(jpe?g|png|gif|webp|svg)$/i.test(fileExt));
-    const isSong = !isPost && (video.mediaType === "audio" || (video.mediaType !== "video" && isAudioFile));
+    const isSong = !isPost && !isVideoFile && (video.mediaType === "audio" || isAudioFile);
 
     let currentMode = isSong ? "audio" : "video";
     let playbackTime = 0;
@@ -211,7 +212,7 @@ export async function renderWatchView(container, videoId) {
       teardownPlayer();
       if (isPost) {
         playerWrapper.classList.add("is-post-mode");
-        playerWrapper.classList.remove("is-portrait-player", "is-landscape-player");
+        playerWrapper.classList.remove("is-portrait-player", "is-landscape-player", "is-audio-player");
         const postImgSrc = video.thumbnail || video.videoFile;
         playerWrapper.innerHTML = `
           <div class="retro-image-post-viewer">
@@ -260,7 +261,7 @@ export async function renderWatchView(container, videoId) {
         return;
       }
 
-      playerWrapper.classList.remove("is-post-mode", "is-portrait-post", "is-landscape-post");
+      playerWrapper.classList.remove("is-post-mode", "is-portrait-post", "is-landscape-post", "is-audio-player", "is-portrait-player", "is-landscape-player");
 
       currentMode = mode;
       turntableTeardown = renderRetroTurntable(playerWrapper, video, {

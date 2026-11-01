@@ -219,9 +219,10 @@ export async function renderChannelView(container, username) {
       // Render each video card
       videos.forEach((video, idx) => {
         const fileExt = (video.videoFile || "").split("?")[0].toLowerCase();
+        const isVideoFile = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(fileExt);
         const isAudioFile = /\.(mp3|wav|ogg|flac|m4a|aac|wma|opus|weba)$/i.test(fileExt);
-        const isPost = video.mediaType === "post";
-        const isSong = !isPost && (video.mediaType === "audio" || (video.mediaType !== "video" && isAudioFile));
+        const isPost = video.mediaType === "post" || (!video.mediaType && /\.(jpe?g|png|gif|webp|svg)$/i.test(fileExt));
+        const isSong = !isPost && !isVideoFile && (video.mediaType === "audio" || isAudioFile);
         const tapeNum = isPost ? `POST ${String(idx + 1).padStart(2, "0")}` : isSong ? `TRACK ${String(idx + 1).padStart(2, "0")}` : `TAPE ${String(idx + 1).padStart(2, "0")}`;
         const durationStr = isPost ? "IMAGE" : formatDuration(video.duration || 0);
         const timeAgoStr = formatTimeAgo(video.createdAt);

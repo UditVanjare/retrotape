@@ -430,11 +430,14 @@ export function initUploadModal() {
       formData.append("thumbnail", thumbFile);
       formData.append("image", thumbFile);
       formData.append("mediaType", "post");
-    } else {
-      formData.append("videoFile", mediaFile); // Send as videoFile for legacy compatibility
-      formData.append("audioFile", mediaFile); // Also send as audioFile
+    } else if (currentMode === "audio") {
+      formData.append("audioFile", mediaFile);
       formData.append("thumbnail", thumbFile);
-      formData.append("mediaType", currentMode);
+      formData.append("mediaType", "audio");
+    } else {
+      formData.append("videoFile", mediaFile);
+      formData.append("thumbnail", thumbFile);
+      formData.append("mediaType", "video");
     }
     formData.append("title", title);
     formData.append("description", description);

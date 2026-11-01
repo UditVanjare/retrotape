@@ -7,7 +7,11 @@
 import { formatDuration, getThumbnailUrl, getAvatarUrl } from "../utils/formatters.js";
 
 export function renderRetroTurntable(container, video, options = {}) {
-  const mode = options.mode || (video.mediaType === "audio" ? "audio" : "audio");
+  const fileExt = (video.videoFile || "").split("?")[0].toLowerCase();
+  const isAudioExt = /\.(mp3|wav|ogg|flac|m4a|aac|wma|opus|weba)$/i.test(fileExt);
+  const isVideoExt = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(fileExt);
+  const defaultMode = !isVideoExt && (video.mediaType === "audio" || isAudioExt) ? "audio" : "video";
+  const mode = options.mode || defaultMode;
   const isAudioMode = mode === "audio";
   const owner = video.owner || {};
   const avatarUrl = getAvatarUrl(owner.avatar, owner.fullName || owner.username);
@@ -246,9 +250,10 @@ export function renderRetroTurntable(container, video, options = {}) {
   const playerWrapper = container.closest(".player-wrapper") || container;
 
   if (isAudioMode) {
-    playerWrapper.classList.remove("is-portrait-player");
-    playerWrapper.classList.add("is-landscape-player");
+    playerWrapper.classList.add("is-audio-player");
+    playerWrapper.classList.remove("is-portrait-player", "is-landscape-player");
   } else if (mediaEl && mediaEl.tagName === "VIDEO") {
+    playerWrapper.classList.remove("is-audio-player");
     const handleVideoDimensions = () => {
       if (mediaEl.videoWidth && mediaEl.videoHeight) {
         const isPortrait = mediaEl.videoHeight > mediaEl.videoWidth;

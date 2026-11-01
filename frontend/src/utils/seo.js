@@ -372,7 +372,9 @@ export function updateVideoSeo(video) {
   const ownerUrl = owner.username ? `${origin}/channel/${encodeURIComponent(owner.username)}` : origin;
 
   const thumbnail = video.thumbnail || `${origin}/og-preview.svg`;
-  const isSong = Boolean(video.isSong || video.mediaType === "audio");
+  const fileExt = (video.videoFile || "").split("?")[0].toLowerCase();
+  const isVideoFile = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(fileExt);
+  const isSong = !isVideoFile && Boolean(video.isSong || video.mediaType === "audio");
   const durationIso = formatIsoDuration(video.duration);
   const uploadDate = video.createdAt ? new Date(video.createdAt).toISOString() : new Date().toISOString();
 

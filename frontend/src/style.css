@@ -1966,6 +1966,7 @@ img, video {
   box-shadow: var(--shadow-lg);
   width: 100%;
   aspect-ratio: 16 / 9;
+  min-height: 240px;
   overflow: hidden;
   position: relative;
   transition: min-height 0.2s ease, height 0.2s ease;
@@ -1987,7 +1988,15 @@ img, video {
 .player-wrapper.is-landscape-player {
   width: 100%;
   aspect-ratio: 16 / 9;
+  min-height: 240px;
   max-height: 75vh;
+}
+
+/* Audio Mode Turntable Player: ample room for vinyl turntable deck + top/bottom controls */
+.player-wrapper.is-audio-player {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 380px;
 }
 
 /* Portrait Video: Stretches full 100% width, expands height so the vertical video is big and tall with ALL buttons completely visible */
@@ -1999,6 +2008,21 @@ img, video {
 }
 
 @media (max-width: 768px) {
+  .player-wrapper {
+    min-height: 240px;
+  }
+
+  .player-wrapper.is-landscape-player {
+    min-height: 240px;
+  }
+
+  /* On mobile in audio mode: ensure comfortable height so turntable disk AND bottom controls bar fit 100% cleanly */
+  .player-wrapper.is-audio-player {
+    aspect-ratio: auto;
+    height: clamp(320px, 48vh, 400px);
+    min-height: 320px;
+  }
+
   .player-wrapper.is-portrait-player {
     height: clamp(340px, 56vh, 480px);
     min-height: 340px;
@@ -4254,25 +4278,30 @@ img, video {
 
 /* 3. Center Stage: Perfectly Circular Revolving Retro Disk */
 .audio-center-stage {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   z-index: 10;
   cursor: pointer;
-  padding: 10px;
+  padding: 6px 12px;
+  overflow: hidden;
 }
 
 .audio-disk-wrapper {
   position: relative;
-  width: min(240px, 44vw);
-  height: min(240px, 44vw);
-  max-height: 250px;
-  max-width: 250px;
+  width: min(210px, 32vh, 42vw);
+  height: min(210px, 32vh, 42vw);
+  max-height: 220px;
+  max-width: 220px;
+  min-width: 90px;
+  min-height: 90px;
   display: flex;
   align-items: center;
   justify-content: center;
+  aspect-ratio: 1 / 1;
 }
 
 .audio-disk-backlight {
@@ -4497,9 +4526,10 @@ img, video {
 
 /* 4. Bottom Video-Player Controls Bar */
 .audio-player-controls-bar {
+  flex-shrink: 0;
   position: relative;
-  z-index: 10;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 40%, rgba(0, 0, 0, 0.96) 100%);
+  z-index: 15;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.88) 35%, rgba(0, 0, 0, 0.98) 100%);
   padding: 6px 14px 10px;
   display: flex;
   flex-direction: column;
@@ -4722,19 +4752,26 @@ img, video {
   }
 }
 
-@media (max-width: 400px) {
+@media (max-width: 480px) {
   .audio-vol-slider {
     display: none;
   }
   .audio-controls-left {
-    gap: 4px;
+    gap: 6px;
   }
   .audio-controls-right {
-    gap: 4px;
+    gap: 6px;
   }
   .audio-switch-btn {
-    padding: 3px 5px;
-    font-size: 0.6rem;
+    padding: 3px 6px;
+    font-size: 0.62rem;
+  }
+  .audio-center-stage {
+    padding: 4px 6px;
+  }
+  .audio-disk-wrapper {
+    width: min(160px, 26vh, 38vw);
+    height: min(160px, 26vh, 38vw);
   }
 }
 

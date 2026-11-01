@@ -319,9 +319,10 @@ export function renderVideoGrid(container, { title = "FEATURED STREAMS & VIDEOS"
         
         // Strictly determine audio vs post vs video
         const fileExt = (video.videoFile || "").split("?")[0].toLowerCase();
+        const isVideoFile = /\.(mp4|webm|mov|mkv|avi|m4v|3gp|flv|wmv)$/i.test(fileExt);
         const isAudioFile = /\.(mp3|wav|ogg|flac|m4a|aac|wma|opus|weba)$/i.test(fileExt);
         const isPost = video.mediaType === "post" || (!video.mediaType && /\.(jpe?g|png|gif|webp|svg)$/i.test(fileExt));
-        const isSong = !isPost && (video.mediaType === "audio" || (video.mediaType !== "video" && isAudioFile));
+        const isSong = !isPost && !isVideoFile && (video.mediaType === "audio" || isAudioFile);
 
         return `
           <div class="tape-card ${isPost ? "tape-card-post" : isSong ? "tape-card-song" : ""}" data-video-id="${video._id}" role="article" tabindex="0">
